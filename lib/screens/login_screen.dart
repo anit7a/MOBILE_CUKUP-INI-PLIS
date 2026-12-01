@@ -93,12 +93,20 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // App Brand Logo & Title
-                  Icon(
-                    Icons.spa_rounded,
-                    size: 72,
-                    color: AppColors.primary,
+                  Center(
+                    child: Image.asset(
+                      'assets/images/logo.png',
+                      width: 140,
+                      height: 110,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => Icon(
+                        Icons.spa_rounded,
+                        size: 72,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   Text(
                     'GLOW BEAUTY',
                     textAlign: TextAlign.center,

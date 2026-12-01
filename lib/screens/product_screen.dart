@@ -279,7 +279,15 @@ class ProductScreenState extends State<ProductScreen> {
         elevation: 0.5,
         title: Row(
           children: [
-            Icon(Icons.spa, color: AppColors.primary),
+            Image.asset(
+              'assets/images/logo.png',
+              height: 30,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) => Icon(
+                Icons.spa,
+                color: AppColors.primary,
+              ),
+            ),
             const SizedBox(width: 8),
             Text(
               'Glow Beauty Store',
