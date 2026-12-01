@@ -51,4 +51,22 @@ class SharedPrefService {
     await prefs.remove(_keyUserName);
     await prefs.remove(_keyUserEmail);
   }
+
+  // Menyimpan path foto profil pengguna berdasarkan userId
+  static Future<void> saveProfilePhotoPath(int userId, String path) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('profile_photo_$userId', path);
+  }
+
+  // Mengambil path foto profil pengguna berdasarkan userId
+  static Future<String?> getProfilePhotoPath(int userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('profile_photo_$userId');
+  }
+
+  // Menghapus path foto profil pengguna berdasarkan userId
+  static Future<void> removeProfilePhotoPath(int userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('profile_photo_$userId');
+  }
 }

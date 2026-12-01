@@ -7,6 +7,30 @@ import '../database/db_helper.dart';
 class ApiService {
   static const String baseUrl = 'https://dummyjson.com/products';
 
+  // Mengambil seluruh 13 produk kosmetik/parfum/body-care dari DummyJSON API
+  static Future<List<ProductModel>> getAllCosmeticApiProducts() async {
+    try {
+      final results = await Future.wait([
+        getProductsByCategory('beauty'),
+        getProductsByCategory('fragrances'),
+        getProductsByCategory('skin-care'),
+      ]);
+      final List<ProductModel> combined = [];
+      for (final list in results) {
+        combined.addAll(list);
+      }
+      if (combined.isNotEmpty) {
+        try {
+          await DBHelper.instance.saveProductsCache(combined);
+        } catch (_) {}
+        return combined;
+      }
+    } catch (_) {}
+
+    final cached = await DBHelper.instance.getCachedProducts();
+    return cached.where((p) => p.id < 1000).toList();
+  }
+
   // 1. GET https://dummyjson.com/products/category/beauty
   // Mengambil daftar produk kategori beauty (kosmetik)
   static Future<List<ProductModel>> getBeautyProducts() async {
@@ -107,8 +131,16 @@ class ApiService {
   }
 
   // 4. GET https://dummyjson.com/products/1
-  // Mengambil detail produk kosmetik berdasarkan ID
+  // Mengambil detail produk kosmetik berdasarkan ID (API atau produk lokal)
   static Future<ProductModel> getProductById(int id) async {
+    // Jika ID >= 1000, periksa dulu di produk lokal SQLite
+    if (id >= 1000) {
+      final localProd = await DBHelper.instance.getCachedProductById(id);
+      if (localProd != null) {
+        return localProd;
+      }
+    }
+
     final url = Uri.parse('$baseUrl/$id');
     try {
       final response = await http.get(url).timeout(const Duration(seconds: 12));
@@ -162,7 +194,11 @@ class ApiService {
       }
     } on SocketException {
       final cached = await DBHelper.instance.getCachedProducts();
-      final filtered = cached.where((p) => p.category.toLowerCase() == category.toLowerCase()).toList();
+      final catLower = category.toLowerCase();
+      final targetCat = catLower == 'fragrances'
+          ? 'parfum'
+          : (catLower == 'skin-care' ? 'body care' : catLower);
+      final filtered = cached.where((p) => p.category.toLowerCase() == targetCat).toList();
       if (filtered.isNotEmpty) return filtered;
       throw Exception('Koneksi internet gagal. Periksa jaringan Anda.');
     } catch (e) {

@@ -6,6 +6,7 @@ import '../services/api_service.dart';
 import '../services/shared_pref_service.dart';
 import '../database/db_helper.dart';
 import '../utils/app_colors.dart';
+import '../utils/currency_helper.dart';
 import 'product_detail_screen.dart';
 
 class ProductScreen extends StatefulWidget {
@@ -14,25 +15,72 @@ class ProductScreen extends StatefulWidget {
   const ProductScreen({super.key, this.onCartUpdated});
 
   @override
-  State<ProductScreen> createState() => _ProductScreenState();
+  State<ProductScreen> createState() => ProductScreenState();
 }
 
-class _ProductScreenState extends State<ProductScreen> {
+class ProductScreenState extends State<ProductScreen> {
   final TextEditingController _searchController = TextEditingController();
-  List<ProductModel> _products = [];
+  List<ProductModel> _allProducts = [];
+  List<ProductModel> _displayedProducts = [];
   bool _isLoading = true;
   String? _errorMessage;
+
   String _selectedCategory = 'Semua';
+  final String _selectedBrand = 'Semua';
+  String _selectedSort = 'Default'; // 'Default', 'Harga Terendah', 'Harga Tertinggi', 'Rating Tertinggi'
+
   int? _currentUserId;
   Set<int> _favoriteProductIds = {};
 
-  final List<String> _categories = ['Semua', 'beauty', 'skin-care', 'fragrances'];
+  final List<String> _categories = [
+    'Semua',
+    'Skincare',
+    'Facial Wash',
+    'Toner',
+    'Moisturizer',
+    'Serum',
+    'Sunscreen',
+    'Masker Wajah',
+    'Makeup',
+    'Foundation',
+    'Cushion',
+    'Lipstick',
+    'Lip Tint',
+    'Mascara',
+    'Eyeliner',
+    'Blush On',
+    'Bedak',
+    'Body Care',
+    'Parfum',
+  ];
+
+  static const Set<String> _skincareCategories = {
+    'skincare',
+    'facial wash',
+    'toner',
+    'moisturizer',
+    'serum',
+    'sunscreen',
+    'masker wajah',
+  };
+
+  static const Set<String> _makeupCategories = {
+    'makeup',
+    'foundation',
+    'cushion',
+    'lipstick',
+    'lip tint',
+    'mascara',
+    'eyeliner',
+    'blush on',
+    'bedak',
+  };
 
   @override
   void initState() {
     super.initState();
     _loadCurrentUser();
-    _loadProducts();
+    _loadAllProducts();
   }
 
   @override
@@ -46,68 +94,117 @@ class _ProductScreenState extends State<ProductScreen> {
     setState(() {
       _currentUserId = userId;
     });
-    _loadFavorites();
+    loadFavorites();
   }
 
-  Future<void> _loadFavorites() async {
+  Future<void> loadFavorites() async {
+    if (_currentUserId == null) {
+      final userId = await SharedPrefService.getUserId();
+      _currentUserId = userId;
+    }
     if (_currentUserId == null) return;
     try {
       final favs = await DBHelper.instance.getFavorites(_currentUserId!);
-      setState(() {
-        _favoriteProductIds = favs.map((e) => e.productId).toSet();
-      });
+      if (mounted) {
+        setState(() {
+          _favoriteProductIds = favs.map((e) => e.productId).toSet();
+        });
+      }
     } catch (_) {}
   }
 
-  Future<void> _loadProducts() async {
+  Future<void> _loadAllProducts() async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
-      List<ProductModel> data;
-      if (_selectedCategory == 'Semua') {
-        data = await ApiService.getBeautyProducts();
-      } else {
-        data = await ApiService.getProductsByCategory(_selectedCategory);
+      // 1. Ambil seluruh 73 produk terpadu dari SQLite (60 lokal + 13 API ter-normalisasi)
+      final localProducts = await DBHelper.instance.getAllProductsFromLocalAndCache();
+
+      // 2. Refresh data produk kosmetik, parfum, dan body care dari DummyJSON API
+      List<ProductModel> apiProducts = [];
+      try {
+        apiProducts = await ApiService.getAllCosmeticApiProducts();
+      } catch (_) {}
+
+      // 3. Gabungkan produk secara konsisten berdasarkan product_id
+      final Map<int, ProductModel> combinedMap = {};
+      for (final p in localProducts) {
+        combinedMap[p.id] = p;
+      }
+      for (final p in apiProducts) {
+        if (p.id < 1000) {
+          combinedMap[p.id] = p;
+        }
       }
 
-      setState(() {
-        _products = data;
-        _isLoading = false;
-      });
+      final combinedList = combinedMap.values.toList()..sort((a, b) => a.id.compareTo(b.id));
+
+      if (mounted) {
+        setState(() {
+          _allProducts = combinedList;
+          _isLoading = false;
+        });
+        _applyFilters();
+      }
     } catch (e) {
-      setState(() {
-        _isLoading = false;
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = e.toString().replaceAll('Exception: ', '');
+        });
+      }
     }
   }
 
-  Future<void> _searchProducts(String query) async {
-    if (query.trim().isEmpty) {
-      _loadProducts();
-      return;
+  void _applyFilters() {
+    List<ProductModel> temp = List.from(_allProducts);
+
+    // Filter Kategori
+    if (_selectedCategory != 'Semua') {
+      final sel = _selectedCategory.toLowerCase();
+      temp = temp.where((p) {
+        final cat = p.category.toLowerCase();
+        if (sel == 'skincare') {
+          return _skincareCategories.contains(cat);
+        }
+        if (sel == 'makeup') {
+          return _makeupCategories.contains(cat);
+        }
+        return cat == sel;
+      }).toList();
+    }
+
+    // Filter Brand
+    if (_selectedBrand != 'Semua') {
+      temp = temp.where((p) => p.brand.toLowerCase() == _selectedBrand.toLowerCase()).toList();
+    }
+
+    // Filter Search
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isNotEmpty) {
+      temp = temp.where((p) {
+        return p.title.toLowerCase().contains(query) ||
+            p.brand.toLowerCase().contains(query) ||
+            p.category.toLowerCase().contains(query) ||
+            p.description.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    // Sorting
+    if (_selectedSort == 'Harga Terendah') {
+      temp.sort((a, b) => a.price.compareTo(b.price));
+    } else if (_selectedSort == 'Harga Tertinggi') {
+      temp.sort((a, b) => b.price.compareTo(a.price));
+    } else if (_selectedSort == 'Rating Tertinggi') {
+      temp.sort((a, b) => b.rating.compareTo(a.rating));
     }
 
     setState(() {
-      _isLoading = true;
-      _errorMessage = null;
+      _displayedProducts = temp;
     });
-
-    try {
-      final results = await ApiService.searchProducts(query);
-      setState(() {
-        _products = results;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _isLoading = false;
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
-      });
-    }
   }
 
   Future<void> _toggleFavorite(ProductModel product) async {
@@ -199,20 +296,20 @@ class _ProductScreenState extends State<ProductScreen> {
         children: [
           // Search Bar
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
             color: AppColors.surface,
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Cari kosmetik (cth: lipstick, powder)...',
-                hintStyle: TextStyle(color: AppColors.textLight, fontSize: 14),
+                hintText: 'Cari kosmetik (cth: facial wash, serum, lipstick)...',
+                hintStyle: TextStyle(color: AppColors.textLight, fontSize: 13),
                 prefixIcon: Icon(Icons.search, color: AppColors.primary),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
                         icon: Icon(Icons.clear, color: AppColors.textLight),
                         onPressed: () {
                           _searchController.clear();
-                          _loadProducts();
+                          _applyFilters();
                         },
                       )
                     : null,
@@ -232,19 +329,13 @@ class _ProductScreenState extends State<ProductScreen> {
                   borderSide: BorderSide(color: AppColors.primary, width: 1.5),
                 ),
               ),
-              onSubmitted: (value) => _searchProducts(value),
-              onChanged: (value) {
-                setState(() {});
-                if (value.isEmpty) {
-                  _loadProducts();
-                }
-              },
+              onChanged: (_) => _applyFilters(),
             ),
           ),
 
-          // Category Chips
+          // Horizontal Filter Chips (Kategori Kosmetik)
           Container(
-            height: 48,
+            height: 46,
             color: AppColors.surface,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
@@ -253,16 +344,12 @@ class _ProductScreenState extends State<ProductScreen> {
               itemBuilder: (context, index) {
                 final cat = _categories[index];
                 final isSelected = _selectedCategory == cat;
-                String displayTitle = cat;
-                if (cat == 'beauty') displayTitle = 'Kecantikan';
-                if (cat == 'skin-care') displayTitle = 'Perawatan Kulit';
-                if (cat == 'fragrances') displayTitle = 'Parfum';
 
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
                   child: FilterChip(
                     label: Text(
-                      displayTitle,
+                      cat,
                       style: TextStyle(
                         color: isSelected ? Colors.white : AppColors.textSecondary,
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -282,13 +369,52 @@ class _ProductScreenState extends State<ProductScreen> {
                     onSelected: (selected) {
                       setState(() {
                         _selectedCategory = cat;
-                        _searchController.clear();
                       });
-                      _loadProducts();
+                      _applyFilters();
                     },
                   ),
                 );
               },
+            ),
+          ),
+
+          // Bar Sorting & Total Produk
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            color: AppColors.surface,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '${_displayedProducts.length} Produk Kosmetik',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _selectedSort,
+                    icon: Icon(Icons.sort, color: AppColors.primary, size: 18),
+                    style: TextStyle(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
+                    items: const [
+                      DropdownMenuItem(value: 'Default', child: Text('Urutkan: Rekomendasi')),
+                      DropdownMenuItem(value: 'Harga Terendah', child: Text('Harga: Termurah')),
+                      DropdownMenuItem(value: 'Harga Tertinggi', child: Text('Harga: Termahal')),
+                      DropdownMenuItem(value: 'Rating Tertinggi', child: Text('Rating: Terpopuler')),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() {
+                          _selectedSort = val;
+                        });
+                        _applyFilters();
+                      }
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
 
@@ -299,8 +425,8 @@ class _ProductScreenState extends State<ProductScreen> {
             child: RefreshIndicator(
               color: AppColors.primary,
               onRefresh: () async {
-                await _loadProducts();
-                await _loadFavorites();
+                await _loadAllProducts();
+                await loadFavorites();
               },
               child: _buildBody(),
             ),
@@ -322,7 +448,7 @@ class _ProductScreenState extends State<ProductScreen> {
             const SizedBox(height: 16),
             Text(
               'Memuat katalog kosmetik...',
-              style: TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
           ],
         ),
@@ -336,15 +462,11 @@ class _ProductScreenState extends State<ProductScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.wifi_off_rounded, size: 64, color: AppColors.error),
+              Icon(Icons.wifi_off, size: 64, color: AppColors.error),
               const SizedBox(height: 16),
               Text(
-                'Terjadi Masalah Jaringan',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
+                'Gagal Memuat Produk',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
               ),
               const SizedBox(height: 8),
               Text(
@@ -352,17 +474,12 @@ class _ProductScreenState extends State<ProductScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: _loadProducts,
-                icon: Icon(Icons.refresh, color: Colors.white),
-                label: Text('Coba Lagi', style: TextStyle(color: Colors.white)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
+                onPressed: _loadAllProducts,
+                icon: const Icon(Icons.refresh, color: Colors.white),
+                label: const Text('Coba Lagi', style: TextStyle(color: Colors.white)),
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
               ),
             ],
           ),
@@ -370,7 +487,7 @@ class _ProductScreenState extends State<ProductScreen> {
       );
     }
 
-    if (_products.isEmpty) {
+    if (_displayedProducts.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -378,17 +495,13 @@ class _ProductScreenState extends State<ProductScreen> {
             Icon(Icons.search_off, size: 64, color: AppColors.textLight),
             const SizedBox(height: 16),
             Text(
-              'Tidak ada produk ditemukan',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
-              ),
+              'Produk tidak ditemukan',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
             ),
             const SizedBox(height: 8),
             Text(
               'Coba kata kunci lain atau pilih kategori berbeda',
-              style: TextStyle(color: AppColors.textLight, fontSize: 12),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
           ],
         ),
@@ -399,13 +512,13 @@ class _ProductScreenState extends State<ProductScreen> {
       padding: const EdgeInsets.all(12),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 0.65,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+        childAspectRatio: 0.58,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
       ),
-      itemCount: _products.length,
+      itemCount: _displayedProducts.length,
       itemBuilder: (context, index) {
-        final product = _products[index];
+        final product = _displayedProducts[index];
         final isFav = _favoriteProductIds.contains(product.id);
         return _buildProductCard(product, isFav);
       },
@@ -424,7 +537,7 @@ class _ProductScreenState extends State<ProductScreen> {
             ),
           ),
         );
-        _loadFavorites();
+        loadFavorites();
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -434,8 +547,8 @@ class _ProductScreenState extends State<ProductScreen> {
           border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 6,
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 4,
               offset: const Offset(0, 2),
             ),
           ],
@@ -452,13 +565,18 @@ class _ProductScreenState extends State<ProductScreen> {
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
                     child: Container(
                       width: double.infinity,
-                      color: AppColors.background,
+                      color: Colors.white,
+                      padding: const EdgeInsets.all(6),
                       child: product.thumbnail.isNotEmpty
                           ? Image.network(
                               product.thumbnail,
-                              fit: BoxFit.cover,
+                              fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) => Center(
-                                child: Icon(Icons.broken_image, color: AppColors.textLight, size: 40),
+                                child: Icon(
+                                  Icons.spa_outlined,
+                                  color: AppColors.primary.withOpacity(0.45),
+                                  size: 40,
+                                ),
                               ),
                               loadingBuilder: (context, child, progress) {
                                 if (progress == null) return child;
@@ -475,7 +593,11 @@ class _ProductScreenState extends State<ProductScreen> {
                               },
                             )
                           : Center(
-                              child: Icon(Icons.image, color: AppColors.textLight, size: 40),
+                              child: Icon(
+                                Icons.spa_outlined,
+                                color: AppColors.primary.withOpacity(0.45),
+                                size: 40,
+                              ),
                             ),
                     ),
                   ),
@@ -501,6 +623,27 @@ class _ProductScreenState extends State<ProductScreen> {
                         ),
                       ),
                     ),
+
+                  // Category Badge
+                  Positioned(
+                    bottom: 6,
+                    left: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.55),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        product.category,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
 
                   // Favorite Button
                   Positioned(
@@ -546,7 +689,7 @@ class _ProductScreenState extends State<ProductScreen> {
                           product.title,
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 13,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
                             height: 1.2,
                           ),
@@ -584,23 +727,27 @@ class _ProductScreenState extends State<ProductScreen> {
                         ),
                         const SizedBox(height: 4),
 
-                        // Price and Add to Cart
+                        // Price and Add to Cart Button
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              '\$${product.price.toStringAsFixed(2)}',
-                              style: TextStyle(
-                                color: AppColors.primary,
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
+                            Expanded(
+                              child: Text(
+                                CurrencyHelper.formatRupiah(product.price),
+                                style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             InkWell(
                               onTap: () => _addToCart(product),
                               borderRadius: BorderRadius.circular(16),
                               child: Container(
-                                padding: const EdgeInsets.all(6),
+                                padding: const EdgeInsets.all(5),
                                 decoration: BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
@@ -608,7 +755,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                 child: const Icon(
                                   Icons.add_shopping_cart,
                                   color: Colors.white,
-                                  size: 16,
+                                  size: 15,
                                 ),
                               ),
                             ),

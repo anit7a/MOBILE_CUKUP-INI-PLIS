@@ -4,6 +4,7 @@ import '../models/cart_item_model.dart';
 import '../database/db_helper.dart';
 import '../services/shared_pref_service.dart';
 import '../utils/app_colors.dart';
+import '../utils/currency_helper.dart';
 import 'product_detail_screen.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -12,10 +13,10 @@ class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key, this.onCartUpdated});
 
   @override
-  State<FavoritesScreen> createState() => _FavoritesScreenState();
+  State<FavoritesScreen> createState() => FavoritesScreenState();
 }
 
-class _FavoritesScreenState extends State<FavoritesScreen> {
+class FavoritesScreenState extends State<FavoritesScreen> {
   List<FavoriteModel> _favorites = [];
   bool _isLoading = true;
   int? _userId;
@@ -23,10 +24,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   void initState() {
     super.initState();
-    _loadFavorites();
+    loadFavorites();
   }
 
-  Future<void> _loadFavorites() async {
+  Future<void> loadFavorites() async {
     setState(() {
       _isLoading = true;
     });
@@ -34,6 +35,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     final userId = await SharedPrefService.getUserId();
     if (userId != null) {
       _userId = userId;
+      await DBHelper.instance.seedInitialProductsIfEmpty();
       final favs = await DBHelper.instance.getFavorites(userId);
       setState(() {
         _favorites = favs;
@@ -49,7 +51,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   Future<void> _removeFavorite(FavoriteModel fav) async {
     if (_userId == null) return;
     await DBHelper.instance.removeFavorite(_userId!, fav.productId);
-    _loadFavorites();
+    loadFavorites();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -145,7 +147,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
     return RefreshIndicator(
       color: AppColors.primary,
-      onRefresh: _loadFavorites,
+      onRefresh: loadFavorites,
       child: GridView.builder(
         padding: const EdgeInsets.all(12),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -175,7 +177,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             ),
           ),
         );
-        _loadFavorites();
+        loadFavorites();
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -194,15 +196,23 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   child: Container(
                     height: 130,
                     width: double.infinity,
-                    color: AppColors.background,
+                    color: Colors.white,
+                    padding: const EdgeInsets.all(6),
                     child: fav.thumbnail.isNotEmpty
                         ? Image.network(
                             fav.thumbnail,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Icon(Icons.image, color: AppColors.textLight),
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) => Icon(
+                              Icons.spa_outlined,
+                              color: AppColors.primary.withOpacity(0.45),
+                              size: 36,
+                            ),
                           )
-                        : Icon(Icons.image, color: AppColors.textLight),
+                        : Icon(
+                            Icons.spa_outlined,
+                            color: AppColors.primary.withOpacity(0.45),
+                            size: 36,
+                          ),
                   ),
                 ),
                 Positioned(
@@ -234,12 +244,16 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '\$${fav.price.toStringAsFixed(2)}',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                      Expanded(
+                        child: Text(
+                          CurrencyHelper.formatRupiah(fav.price),
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       InkWell(

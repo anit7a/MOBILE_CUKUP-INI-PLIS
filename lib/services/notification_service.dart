@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import '../utils/currency_helper.dart';
 
 class NotificationService {
   static final NotificationService instance = NotificationService._init();
@@ -106,7 +107,7 @@ class NotificationService {
       await flutterLocalNotificationsPlugin.show(
         id: 201,
         title: 'Pesanan Berhasil Dibuat! 🛍️',
-        body: 'Pesanan $orderNumber senilai \$${totalAmount.toStringAsFixed(2)} berhasil diproses. Terima kasih telah berbelanja!',
+        body: 'Pesanan $orderNumber senilai ${CurrencyHelper.formatRupiah(totalAmount)} berhasil diproses. Terima kasih telah berbelanja!',
         notificationDetails: _notificationDetails(),
       );
     } catch (_) {}
@@ -120,6 +121,45 @@ class NotificationService {
         id: notifId,
         title: 'Status Pesanan Diperbarui 📦',
         body: 'Pesanan $orderNumber sekarang berstatus: $newStatus.',
+        notificationDetails: _notificationDetails(),
+      );
+    } catch (_) {}
+  }
+
+  // 4. Notifikasi pesanan berhasil dikonfirmasi diterima oleh user
+  Future<void> showOrderReceivedSuccess(String orderNumber) async {
+    try {
+      final notifId = (orderNumber.hashCode.abs() % 50000) + 4000;
+      await flutterLocalNotificationsPlugin.show(
+        id: notifId,
+        title: 'Pesanan Berhasil Diterima 🎉',
+        body: 'Pesanan $orderNumber telah dikonfirmasi diterima. Terima kasih telah berbelanja di Glow Beauty Store!',
+        notificationDetails: _notificationDetails(),
+      );
+    } catch (_) {}
+  }
+
+  // 5. Notifikasi pembayaran berhasil terkonfirmasi
+  Future<void> showPaymentSuccess(String orderId) async {
+    try {
+      final notifId = (orderId.hashCode.abs() % 50000) + 5000;
+      await flutterLocalNotificationsPlugin.show(
+        id: notifId,
+        title: 'Pembayaran Berhasil!',
+        body: 'Pembayaran pesanan Anda berhasil dikonfirmasi. Pesanan sedang diproses.',
+        notificationDetails: _notificationDetails(),
+      );
+    } catch (_) {}
+  }
+
+  // 6. Notifikasi pembayaran kedaluwarsa
+  Future<void> showPaymentExpired(String orderId) async {
+    try {
+      final notifId = (orderId.hashCode.abs() % 50000) + 6000;
+      await flutterLocalNotificationsPlugin.show(
+        id: notifId,
+        title: 'Pembayaran Kedaluwarsa',
+        body: 'Pembayaran pesanan $orderId telah melewati batas waktu.',
         notificationDetails: _notificationDetails(),
       );
     } catch (_) {}

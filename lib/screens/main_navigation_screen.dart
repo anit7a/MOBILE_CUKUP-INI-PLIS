@@ -9,19 +9,26 @@ import 'order_history_screen.dart';
 import 'profile_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key});
+  final int initialIndex;
+  const MainNavigationScreen({super.key, this.initialIndex = 0});
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _currentIndex = 0;
+  late int _currentIndex;
   int _cartCount = 0;
+
+  final GlobalKey<ProductScreenState> _productKey = GlobalKey<ProductScreenState>();
+  final GlobalKey<FavoritesScreenState> _favKey = GlobalKey<FavoritesScreenState>();
+  final GlobalKey<CartScreenState> _cartKey = GlobalKey<CartScreenState>();
+  final GlobalKey<OrderHistoryScreenState> _orderKey = GlobalKey<OrderHistoryScreenState>();
 
   @override
   void initState() {
     super.initState();
+    _currentIndex = widget.initialIndex;
     _loadCartCount();
   }
 
@@ -42,15 +49,24 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       _currentIndex = index;
     });
     _loadCartCount();
+    if (index == 0) {
+      _productKey.currentState?.loadFavorites();
+    } else if (index == 1) {
+      _favKey.currentState?.loadFavorites();
+    } else if (index == 2) {
+      _cartKey.currentState?.loadCart();
+    } else if (index == 3) {
+      _orderKey.currentState?.loadOrders();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final List<Widget> screens = [
-      ProductScreen(onCartUpdated: _loadCartCount),
-      FavoritesScreen(onCartUpdated: _loadCartCount),
-      CartScreen(onCartCountChanged: _loadCartCount),
-      const OrderHistoryScreen(),
+      ProductScreen(key: _productKey, onCartUpdated: _loadCartCount),
+      FavoritesScreen(key: _favKey, onCartUpdated: _loadCartCount),
+      CartScreen(key: _cartKey, onCartCountChanged: _loadCartCount),
+      OrderHistoryScreen(key: _orderKey),
       const ProfileScreen(),
     ];
 

@@ -55,23 +55,32 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.spa_rounded,
-                size: 72,
-                color: AppColors.primary,
-              ),
+            // Logo Glow Beauty Store
+            Image.asset(
+              'assets/images/logo.png',
+              width: 180,
+              height: 180,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.spa_rounded,
+                    size: 72,
+                    color: AppColors.primary,
+                  ),
+                );
+              },
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             Text(
-              'GLOW BEAUTY',
+              'GLOW BEAUTY STORE',
               style: TextStyle(
-                fontSize: 28,
+                fontSize: 24,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 3,
                 color: AppColors.primaryDark,
@@ -79,9 +88,11 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Toko Kosmetik & Perawatan Kulit Terpercaya',
+              'Your Beauty, Your Confidence',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.w500,
                 color: AppColors.textSecondary,
               ),
             ),

@@ -3,6 +3,7 @@ import '../models/cart_item_model.dart';
 import '../database/db_helper.dart';
 import '../services/shared_pref_service.dart';
 import '../utils/app_colors.dart';
+import '../utils/currency_helper.dart';
 import 'checkout_screen.dart';
 
 class CartScreen extends StatefulWidget {
@@ -11,10 +12,10 @@ class CartScreen extends StatefulWidget {
   const CartScreen({super.key, this.onCartCountChanged});
 
   @override
-  State<CartScreen> createState() => _CartScreenState();
+  State<CartScreen> createState() => CartScreenState();
 }
 
-class _CartScreenState extends State<CartScreen> {
+class CartScreenState extends State<CartScreen> {
   List<CartItemModel> _cartItems = [];
   bool _isLoading = true;
   int? _userId;
@@ -22,16 +23,17 @@ class _CartScreenState extends State<CartScreen> {
   @override
   void initState() {
     super.initState();
-    _loadCart();
+    loadCart();
   }
 
-  Future<void> _loadCart() async {
+  Future<void> loadCart() async {
     setState(() {
       _isLoading = true;
     });
 
     final userId = await SharedPrefService.getUserId();
     if (userId != null) {
+      await DBHelper.instance.seedInitialProductsIfEmpty();
       final items = await DBHelper.instance.getCartItems(userId);
       setState(() {
         _userId = userId;
@@ -60,14 +62,14 @@ class _CartScreenState extends State<CartScreen> {
       await _deleteItem(item);
     } else {
       await DBHelper.instance.updateCartQuantity(item.id!, newQty);
-      _loadCart();
+      loadCart();
     }
   }
 
   Future<void> _deleteItem(CartItemModel item) async {
     if (item.id == null) return;
     await DBHelper.instance.removeFromCart(item.id!);
-    _loadCart();
+    loadCart();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -101,7 +103,7 @@ class _CartScreenState extends State<CartScreen> {
 
     if (confirm == true) {
       await DBHelper.instance.clearCart(_userId!);
-      _loadCart();
+      loadCart();
     }
   }
 
@@ -199,17 +201,18 @@ class _CartScreenState extends State<CartScreen> {
             child: Container(
               width: 70,
               height: 70,
-              color: AppColors.background,
+              color: Colors.white,
+              padding: const EdgeInsets.all(4),
               child: item.thumbnail.isNotEmpty
                   ? Image.network(
                       item.thumbnail,
-                      fit: BoxFit.cover,
+                      fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) => Icon(
-                        Icons.image_not_supported,
-                        color: AppColors.textLight,
+                        Icons.spa_outlined,
+                        color: AppColors.primary.withOpacity(0.45),
                       ),
                     )
-                  : Icon(Icons.image, color: AppColors.textLight),
+                  : Icon(Icons.spa_outlined, color: AppColors.primary.withOpacity(0.45)),
             ),
           ),
           const SizedBox(width: 12),
@@ -231,7 +234,7 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '\$${item.price.toStringAsFixed(2)}',
+                  CurrencyHelper.formatRupiah(item.price),
                   style: TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
@@ -321,9 +324,9 @@ class _CartScreenState extends State<CartScreen> {
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
                 Text(
-                  '\$${_totalPrice.toStringAsFixed(2)}',
+                  CurrencyHelper.formatRupiah(_totalPrice),
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,
                   ),
@@ -344,7 +347,7 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                   );
                   if (result == true) {
-                    _loadCart();
+                    loadCart();
                   }
                 },
                 style: ElevatedButton.styleFrom(

@@ -15,6 +15,7 @@ class AppColors {
   static Color border = Color(0xFFEEEEEE);
   static Color star = Color(0xFFFFB300);
   static Color success = Color(0xFF43A047);
+  static Color successLight = Color(0xFFE8F5E9);
   static Color warning = Color(0xFFFB8C00);
   static Color error = Color(0xFFE53935);
   static Color badge = Color(0xFFFFEBEE);

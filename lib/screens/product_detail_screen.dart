@@ -6,6 +6,8 @@ import '../services/api_service.dart';
 import '../services/shared_pref_service.dart';
 import '../database/db_helper.dart';
 import '../utils/app_colors.dart';
+import '../utils/currency_helper.dart';
+import 'checkout_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final int productId;
@@ -119,6 +121,31 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           label: 'OK',
           textColor: Colors.white,
           onPressed: () {},
+        ),
+      ),
+    );
+  }
+
+  void _buyNow() {
+    if (_product == null || _currentUserId == null) return;
+
+    final directItem = CartItemModel(
+      userId: _currentUserId!,
+      productId: _product!.id,
+      title: _product!.title,
+      price: _product!.price,
+      thumbnail: _product!.thumbnail,
+      quantity: _quantity,
+      category: _product!.category,
+    );
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CheckoutScreen(
+          cartItems: [directItem],
+          totalPrice: _product!.price * _quantity,
+          isDirectPurchase: true,
         ),
       ),
     );
@@ -366,9 +393,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      '\$${product.price.toStringAsFixed(2)}',
+                      CurrencyHelper.formatRupiah(product.price),
                       style: TextStyle(
-                        fontSize: 24,
+                        fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primary,
                       ),
@@ -376,9 +403,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     const SizedBox(width: 8),
                     if (product.discountPercentage > 0)
                       Text(
-                        '\$${(product.price / (1 - product.discountPercentage / 100)).toStringAsFixed(2)}',
+                        CurrencyHelper.formatRupiah(product.price / (1 - product.discountPercentage / 100)),
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 13,
                           decoration: TextDecoration.lineThrough,
                           color: AppColors.textLight,
                         ),
@@ -641,23 +668,62 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
             // Add to Cart Button
             Expanded(
-              child: ElevatedButton.icon(
+              flex: 1,
+              child: OutlinedButton(
                 onPressed: _addToCart,
-                icon: Icon(Icons.shopping_bag_outlined, color: Colors.white),
-                label: const Text(
-                  'Tambah ke Keranjang',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: AppColors.primary, width: 1.5),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.add_shopping_cart, color: AppColors.primary, size: 18),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Keranjang',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+
+            // Buy Now Button
+            Expanded(
+              flex: 1,
+              child: ElevatedButton(
+                onPressed: _buyNow,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
+                  elevation: 0,
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.flash_on, color: Colors.white, size: 18),
+                    SizedBox(width: 6),
+                    Text(
+                      'Beli Sekarang',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
