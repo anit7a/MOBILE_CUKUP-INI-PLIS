@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/order_model.dart';
 import '../database/db_helper.dart';
 import '../services/notification_service.dart';
@@ -35,7 +37,8 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
   }
 
   void _calculateExpiry() {
-    if (_currentOrder.expiryTime != null && _currentOrder.expiryTime!.isNotEmpty) {
+    if (_currentOrder.expiryTime != null &&
+        _currentOrder.expiryTime!.isNotEmpty) {
       try {
         final dt = DateTime.parse(_currentOrder.expiryTime!).toLocal();
         final hour = dt.hour.toString().padLeft(2, '0');
@@ -49,7 +52,6 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     }
   }
 
-  // Proses Konfirmasi Pembayaran Internal Aplikasi
   Future<void> _processInternalPayment() async {
     if (_isProcessing || _currentOrder.isPaid) return;
 
@@ -58,34 +60,34 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
     });
 
     try {
-      // 1. Tampilkan loading singkat simulasi pemrosesan pembayaran
       await Future.delayed(const Duration(milliseconds: 1000));
 
-      // 2. Ubah payment_status menjadi paid dan order_status menjadi diproses di SQLite
       await DBHelper.instance.updatePaymentStatusByOrderNumber(
         orderNumber: _currentOrder.orderNumber,
         paymentStatus: 'paid',
         orderStatus: 'diproses',
       );
 
-      // 3. Kosongkan keranjang jika pembayaran berhasil
       if (widget.clearCartOnSuccess) {
         final db = await DBHelper.instance.database;
-        await db.delete('cart', where: 'user_id = ?', whereArgs: [_currentOrder.userId]);
+        await db.delete(
+          'cart',
+          where: 'user_id = ?',
+          whereArgs: [_currentOrder.userId],
+        );
       }
 
-      // 4. Update state lokal
       _currentOrder = _currentOrder.copyWith(
         paymentStatus: 'paid',
         orderStatus: 'diproses',
       );
 
-      // 5. Picu Local Notification hanya satu kali
-      await NotificationService.instance.showPaymentSuccess(_currentOrder.orderNumber);
+      await NotificationService.instance.showPaymentSuccess(
+        _currentOrder.orderNumber,
+      );
 
       if (!mounted) return;
 
-      // 6. Arahkan pengguna ke halaman Pembayaran Berhasil
       await Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -120,11 +122,16 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Batalkan Transaksi?'),
-        content: const Text('Apakah Anda yakin ingin membatalkan transaksi pembayaran ini?'),
+        content: const Text(
+          'Apakah Anda yakin ingin membatalkan transaksi pembayaran ini?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Tidak', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text(
+              'Tidak',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -132,7 +139,10 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
               backgroundColor: AppColors.error,
               elevation: 0,
             ),
-            child: const Text('Ya, Batalkan', style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'Ya, Batalkan',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -212,7 +222,6 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Card Utama Pembayaran Minimalis & Elegan
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -230,12 +239,14 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
               ),
               child: Column(
                 children: [
-                  // 1. Logo QRIS & Badge Status
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.red.shade700,
                           borderRadius: BorderRadius.circular(4),
@@ -256,7 +267,6 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
 
                   const SizedBox(height: 20),
 
-                  // 2. Nominal Pembayaran Rupiah (Menonjol)
                   Text(
                     'Total Pembayaran',
                     style: TextStyle(
@@ -277,9 +287,11 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
 
                   const SizedBox(height: 8),
 
-                  // 3. Nomor Pesanan & Batas Waktu
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.background,
                       borderRadius: BorderRadius.circular(8),
@@ -295,12 +307,19 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        if (_expiryDisplay != null && !isPaid && !isCancelled && !isExpired) ...[
+                        if (_expiryDisplay != null &&
+                            !isPaid &&
+                            !isCancelled &&
+                            !isExpired) ...[
                           const SizedBox(height: 3),
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.access_time, size: 12, color: AppColors.textSecondary),
+                              Icon(
+                                Icons.access_time,
+                                size: 12,
+                                color: AppColors.textSecondary,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 _expiryDisplay!,
@@ -319,13 +338,16 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
 
                   const SizedBox(height: 24),
 
-                  // 4. Gambar QR Code sebagai Elemen Visual
                   if (isPaid) ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Column(
                         children: [
-                          Icon(Icons.check_circle, color: AppColors.success, size: 76),
+                          Icon(
+                            Icons.check_circle,
+                            color: AppColors.success,
+                            size: 76,
+                          ),
                           const SizedBox(height: 14),
                           const Text(
                             'Pembayaran Lunas',
@@ -339,7 +361,10 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                           Text(
                             'Terima kasih, pesanan Anda sedang dipersiapkan.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 13,
+                            ),
                           ),
                         ],
                       ),
@@ -349,7 +374,11 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Column(
                         children: [
-                          Icon(Icons.cancel_outlined, color: AppColors.error, size: 76),
+                          Icon(
+                            Icons.cancel_outlined,
+                            color: AppColors.error,
+                            size: 76,
+                          ),
                           const SizedBox(height: 14),
                           const Text(
                             'Transaksi Dibatalkan',
@@ -362,13 +391,15 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                           const SizedBox(height: 6),
                           Text(
                             'Pesanan ini telah dibatalkan oleh pengguna.',
-                            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 13,
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ] else ...[
-                    // Container Visual QR Code Bersih
                     Container(
                       width: 230,
                       height: 230,
@@ -386,13 +417,14 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                         ],
                       ),
                       child: CustomPaint(
-                        painter: _VisualQrPainter(seed: _currentOrder.orderNumber),
+                        painter: _VisualQrPainter(
+                          seed: _currentOrder.orderNumber,
+                        ),
                       ),
                     ),
 
                     const SizedBox(height: 18),
 
-                    // Teks "Pindai QR Code untuk membayar"
                     Text(
                       'Pindai QR Code untuk membayar',
                       style: TextStyle(
@@ -402,7 +434,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    // Keterangan singkat pembayaran
+
                     Text(
                       'Gunakan aplikasi e-wallet atau mobile banking apa pun yang mendukung pembayaran QRIS.',
                       textAlign: TextAlign.center,
@@ -419,9 +451,7 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
 
             const SizedBox(height: 24),
 
-            // Tombol Aksi Pembayaran
             if (!isPaid && !isCancelled && !isExpired) ...[
-              // Tombol "Saya Sudah Bayar" (Tombol Utama)
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -430,13 +460,18 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   child: _isProcessing
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : const Text(
                           'Saya Sudah Bayar',
@@ -475,11 +510,16 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   child: const Text(
                     'Kembali ke Pesanan',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -530,17 +570,12 @@ class _QrisPaymentScreenState extends State<QrisPaymentScreen> {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: fg,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-        ),
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.bold),
       ),
     );
   }
 }
 
-/// CustomPainter untuk menggambar pola QR Code yang presisi, tajam, dan elegan
 class _VisualQrPainter extends CustomPainter {
   final String seed;
 
@@ -555,30 +590,31 @@ class _VisualQrPainter extends CustomPainter {
     const int gridSize = 25;
     final cellSize = size.width / gridSize;
 
-    // 1. Gambar Finder Pattern (Top-Left, Top-Right, Bottom-Left)
     _drawFinderPattern(canvas, 0, 0, cellSize, paintDark);
     _drawFinderPattern(canvas, gridSize - 7, 0, cellSize, paintDark);
     _drawFinderPattern(canvas, 0, gridSize - 7, cellSize, paintDark);
 
-    // 2. Gambar modul data berbasis seed yang stabil
     final int hash = seed.hashCode.abs();
     for (int r = 0; r < gridSize; r++) {
       for (int c = 0; c < gridSize; c++) {
-        // Lewati area 3 corner finder pattern (7x7 + 1 padding)
         final inTopLeft = r <= 7 && c <= 7;
         final inTopRight = r <= 7 && c >= gridSize - 8;
         final inBottomLeft = r >= gridSize - 8 && c <= 7;
-        // Lewati area tengah untuk logo mini QRIS
+
         final inCenter = r >= 10 && r <= 14 && c >= 10 && c <= 14;
 
         if (inTopLeft || inTopRight || inBottomLeft || inCenter) continue;
 
-        // Pseudo-random bit deterministik dari posisi dan seed
         final val = (hash * (r * 31 + c * 17) + (r ^ c * 23)) % 100;
         if (val > 44) {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
-              Rect.fromLTWH(c * cellSize, r * cellSize, cellSize * 0.9, cellSize * 0.9),
+              Rect.fromLTWH(
+                c * cellSize,
+                r * cellSize,
+                cellSize * 0.9,
+                cellSize * 0.9,
+              ),
               Radius.circular(cellSize * 0.15),
             ),
             paintDark,
@@ -587,7 +623,6 @@ class _VisualQrPainter extends CustomPainter {
       }
     }
 
-    // 3. Logo Mini di tengah QR
     final centerRect = Rect.fromLTWH(
       10 * cellSize,
       10 * cellSize,
@@ -595,15 +630,20 @@ class _VisualQrPainter extends CustomPainter {
       5 * cellSize,
     );
     final centerPaint = Paint()..color = Colors.white;
-    canvas.drawRRect(RRect.fromRectAndRadius(centerRect, Radius.circular(cellSize * 0.8)), centerPaint);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(centerRect, Radius.circular(cellSize * 0.8)),
+      centerPaint,
+    );
 
     final borderPaint = Paint()
       ..color = Colors.red.shade700
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
-    canvas.drawRRect(RRect.fromRectAndRadius(centerRect, Radius.circular(cellSize * 0.8)), borderPaint);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(centerRect, Radius.circular(cellSize * 0.8)),
+      borderPaint,
+    );
 
-    // Mini QRIS Badge Text di tengah
     final textPainter = TextPainter(
       text: TextSpan(
         text: 'QR',
@@ -625,11 +665,16 @@ class _VisualQrPainter extends CustomPainter {
     );
   }
 
-  void _drawFinderPattern(Canvas canvas, int col, int row, double cellSize, Paint paint) {
+  void _drawFinderPattern(
+    Canvas canvas,
+    int col,
+    int row,
+    double cellSize,
+    Paint paint,
+  ) {
     final x = col * cellSize;
     final y = row * cellSize;
 
-    // Outer 7x7
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(x, y, 7 * cellSize, 7 * cellSize),
@@ -638,7 +683,6 @@ class _VisualQrPainter extends CustomPainter {
       paint,
     );
 
-    // Inner white 5x5
     final whitePaint = Paint()..color = Colors.white;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -648,10 +692,14 @@ class _VisualQrPainter extends CustomPainter {
       whitePaint,
     );
 
-    // Center dark 3x3
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(x + 2 * cellSize, y + 2 * cellSize, 3 * cellSize, 3 * cellSize),
+        Rect.fromLTWH(
+          x + 2 * cellSize,
+          y + 2 * cellSize,
+          3 * cellSize,
+          3 * cellSize,
+        ),
         Radius.circular(cellSize * 0.4),
       ),
       paint,
@@ -659,5 +707,6 @@ class _VisualQrPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _VisualQrPainter oldDelegate) => oldDelegate.seed != seed;
+  bool shouldRepaint(covariant _VisualQrPainter oldDelegate) =>
+      oldDelegate.seed != seed;
 }

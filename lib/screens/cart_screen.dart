@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/cart_item_model.dart';
 import '../database/db_helper.dart';
 import '../services/shared_pref_service.dart';
@@ -90,7 +91,10 @@ class CartScreenState extends State<CartScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Batal', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text(
+              'Batal',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -131,7 +135,9 @@ class CartScreenState extends State<CartScreen> {
         ],
       ),
       body: _buildBody(),
-      bottomNavigationBar: _cartItems.isNotEmpty ? _buildCheckoutBottomBar() : null,
+      bottomNavigationBar: _cartItems.isNotEmpty
+          ? _buildCheckoutBottomBar()
+          : null,
     );
   }
 
@@ -151,7 +157,11 @@ class CartScreenState extends State<CartScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.shopping_cart_outlined, size: 80, color: AppColors.textLight),
+              Icon(
+                Icons.shopping_cart_outlined,
+                size: 80,
+                color: AppColors.textLight,
+              ),
               const SizedBox(height: 16),
               Text(
                 'Keranjang Belanja Kosong',
@@ -195,7 +205,6 @@ class CartScreenState extends State<CartScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Thumbnail
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: Container(
@@ -212,12 +221,14 @@ class CartScreenState extends State<CartScreen> {
                         color: AppColors.primary.withOpacity(0.45),
                       ),
                     )
-                  : Icon(Icons.spa_outlined, color: AppColors.primary.withOpacity(0.45)),
+                  : Icon(
+                      Icons.spa_outlined,
+                      color: AppColors.primary.withOpacity(0.45),
+                    ),
             ),
           ),
           const SizedBox(width: 12),
 
-          // Details
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,12 +256,15 @@ class CartScreenState extends State<CartScreen> {
             ),
           ),
 
-          // Quantity and Delete
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               IconButton(
-                icon: Icon(Icons.delete_outline, size: 20, color: AppColors.error),
+                icon: Icon(
+                  Icons.delete_outline,
+                  size: 20,
+                  color: AppColors.error,
+                ),
                 onPressed: () => _deleteItem(item),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -266,7 +280,10 @@ class CartScreenState extends State<CartScreen> {
                     InkWell(
                       onTap: () => _updateQuantity(item, item.quantity - 1),
                       child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         child: Icon(Icons.remove, size: 14),
                       ),
                     ),
@@ -284,7 +301,10 @@ class CartScreenState extends State<CartScreen> {
                     InkWell(
                       onTap: () => _updateQuantity(item, item.quantity + 1),
                       child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         child: Icon(Icons.add, size: 14),
                       ),
                     ),
@@ -321,7 +341,10 @@ class CartScreenState extends State<CartScreen> {
               children: [
                 Text(
                   'Total Harga',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
                 ),
                 Text(
                   CurrencyHelper.formatRupiah(_totalPrice),

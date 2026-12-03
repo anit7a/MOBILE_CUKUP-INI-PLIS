@@ -1,9 +1,13 @@
 import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:sqflite/sqflite.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart' show sqfliteFfiInit, databaseFactoryFfi;
-import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart' show databaseFactoryFfiWeb;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart'
+    show sqfliteFfiInit, databaseFactoryFfi;
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart'
+    show databaseFactoryFfiWeb;
 import 'package:path/path.dart';
+
 import '../models/user_model.dart';
 import '../models/cart_item_model.dart';
 import '../models/favorite_model.dart';
@@ -19,7 +23,6 @@ class DBHelper {
 
   DBHelper._init();
 
-  // Inisialisasi platform database sesuai target (Android native, Web, Desktop)
   static void initPlatformDatabase() {
     if (_platformInitialized) return;
     if (kIsWeb) {
@@ -28,7 +31,6 @@ class DBHelper {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
     }
-    // Untuk Android dan iOS: gunakan sqflite native bawaan platform tanpa mengubah databaseFactory
     _platformInitialized = true;
   }
 
@@ -83,10 +85,14 @@ class DBHelper {
           await db.execute('ALTER TABLE orders ADD COLUMN transaction_id TEXT');
         }
         if (!columnNames.contains('payment_status')) {
-          await db.execute("ALTER TABLE orders ADD COLUMN payment_status TEXT DEFAULT 'paid'");
+          await db.execute(
+            "ALTER TABLE orders ADD COLUMN payment_status TEXT DEFAULT 'paid'",
+          );
         }
         if (!columnNames.contains('order_status')) {
-          await db.execute("ALTER TABLE orders ADD COLUMN order_status TEXT DEFAULT 'diproses'");
+          await db.execute(
+            "ALTER TABLE orders ADD COLUMN order_status TEXT DEFAULT 'diproses'",
+          );
         }
         if (!columnNames.contains('created_at')) {
           await db.execute('ALTER TABLE orders ADD COLUMN created_at TEXT');
@@ -103,20 +109,15 @@ class DBHelper {
         if (!columnNames.contains('expiry_time')) {
           await db.execute('ALTER TABLE orders ADD COLUMN expiry_time TEXT');
         }
-      } catch (e) {
-        // Abaikan jika kolom sudah ada
-      }
+      } catch (e) {}
     }
 
     if (oldVersion < 4) {
-      // Sinkronisasi seluruh 73 produk (harga Rupiah bulat, gambar relevan, kategori akurat)
-      // serta menyelaraskan tabel favorites dan cart agar konsisten dengan katalog utama.
       await _syncCatalogData(db);
     }
   }
 
   Future<void> _createDB(Database db, int version) async {
-    // 1. Users table
     await db.execute('''
       CREATE TABLE users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -129,7 +130,6 @@ class DBHelper {
       )
     ''');
 
-    // 2. Cart table
     await db.execute('''
       CREATE TABLE cart (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -143,7 +143,6 @@ class DBHelper {
       )
     ''');
 
-    // 3. Favorites table
     await db.execute('''
       CREATE TABLE favorites (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -157,7 +156,6 @@ class DBHelper {
       )
     ''');
 
-    // 4. Orders table
     await db.execute('''
       CREATE TABLE orders (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -179,7 +177,6 @@ class DBHelper {
       )
     ''');
 
-    // 5. Order Items / Details table
     await db.execute('''
       CREATE TABLE order_items (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -206,7 +203,6 @@ class DBHelper {
       )
     ''');
 
-    // 6. Cached Products table
     await db.execute('''
       CREATE TABLE cached_products (
         id INTEGER PRIMARY KEY,
@@ -224,7 +220,6 @@ class DBHelper {
     ''');
   }
 
-  // ================= USER OPERATIONS =================
   Future<int> registerUser(UserModel user) async {
     final db = await database;
     final existing = await db.query(
@@ -233,7 +228,9 @@ class DBHelper {
       whereArgs: [user.email.trim().toLowerCase()],
     );
     if (existing.isNotEmpty) {
-      throw Exception('Email sudah terdaftar. Silakan gunakan email lain atau login.');
+      throw Exception(
+        'Email sudah terdaftar. Silakan gunakan email lain atau login.',
+      );
     }
     return await db.insert('users', {
       'name': user.name,
@@ -271,17 +268,12 @@ class DBHelper {
     final db = await database;
     return await db.update(
       'users',
-      {
-        'name': user.name,
-        'phone': user.phone,
-        'address': user.address,
-      },
+      {'name': user.name, 'phone': user.phone, 'address': user.address},
       where: 'id = ?',
       whereArgs: [user.id],
     );
   }
 
-  // ================= CART OPERATIONS =================
   Future<void> addToCart(CartItemModel item) async {
     final db = await database;
     final existing = await db.query(
@@ -306,7 +298,11 @@ class DBHelper {
 
   Future<List<CartItemModel>> getCartItems(int userId) async {
     final db = await database;
-    final res = await db.query('cart', where: 'user_id = ?', whereArgs: [userId]);
+    final res = await db.query(
+      'cart',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+    );
     return res.map((e) => CartItemModel.fromMap(e)).toList();
   }
 
@@ -345,7 +341,6 @@ class DBHelper {
     return (count as num).toInt();
   }
 
-  // ================= FAVORITES OPERATIONS =================
   Future<bool> toggleFavorite(FavoriteModel favorite) async {
     final db = await database;
     final existing = await db.query(
@@ -379,7 +374,11 @@ class DBHelper {
 
   Future<List<FavoriteModel>> getFavorites(int userId) async {
     final db = await database;
-    final res = await db.query('favorites', where: 'user_id = ?', whereArgs: [userId]);
+    final res = await db.query(
+      'favorites',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+    );
     return res.map((e) => FavoriteModel.fromMap(e)).toList();
   }
 
@@ -392,7 +391,6 @@ class DBHelper {
     );
   }
 
-  // ================= ORDER OPERATIONS =================
   Future<int> createOrder({
     required OrderModel order,
     required List<OrderItemModel> items,
@@ -406,9 +404,13 @@ class DBHelper {
         await txn.insert('order_items', itemMap);
         await txn.insert('order_details', itemMap);
       }
-      // Hapus keranjang jika checkout berasal dari keranjang belanja
+
       if (clearUserCart) {
-        await txn.delete('cart', where: 'user_id = ?', whereArgs: [order.userId]);
+        await txn.delete(
+          'cart',
+          where: 'user_id = ?',
+          whereArgs: [order.userId],
+        );
       }
       return orderId;
     });
@@ -439,21 +441,37 @@ class DBHelper {
 
   Future<OrderModel?> getOrderById(int orderId) async {
     final db = await database;
-    final orderRows = await db.query('orders', where: 'id = ?', whereArgs: [orderId]);
+    final orderRows = await db.query(
+      'orders',
+      where: 'id = ?',
+      whereArgs: [orderId],
+    );
     if (orderRows.isEmpty) return null;
 
-    final itemRows = await db.query('order_items', where: 'order_id = ?', whereArgs: [orderId]);
+    final itemRows = await db.query(
+      'order_items',
+      where: 'order_id = ?',
+      whereArgs: [orderId],
+    );
     final items = itemRows.map((e) => OrderItemModel.fromMap(e)).toList();
     return OrderModel.fromMap(orderRows.first, items);
   }
 
   Future<OrderModel?> getOrderByOrderNumber(String orderNumber) async {
     final db = await database;
-    final orderRows = await db.query('orders', where: 'order_number = ?', whereArgs: [orderNumber]);
+    final orderRows = await db.query(
+      'orders',
+      where: 'order_number = ?',
+      whereArgs: [orderNumber],
+    );
     if (orderRows.isEmpty) return null;
 
     final orderId = orderRows.first['id'] as int;
-    final itemRows = await db.query('order_items', where: 'order_id = ?', whereArgs: [orderId]);
+    final itemRows = await db.query(
+      'order_items',
+      where: 'order_id = ?',
+      whereArgs: [orderId],
+    );
     final items = itemRows.map((e) => OrderItemModel.fromMap(e)).toList();
     return OrderModel.fromMap(orderRows.first, items);
   }
@@ -489,7 +507,8 @@ class DBHelper {
     if (orderStatus != null) {
       final normalized = orderStatus.toLowerCase();
       updateFields['order_status'] = normalized;
-      updateFields['status'] = normalized[0].toUpperCase() + normalized.substring(1);
+      updateFields['status'] =
+          normalized[0].toUpperCase() + normalized.substring(1);
     }
     if (transactionId != null) {
       updateFields['transaction_id'] = transactionId;
@@ -518,7 +537,8 @@ class DBHelper {
     if (orderStatus != null) {
       final normalized = orderStatus.toLowerCase();
       updateFields['order_status'] = normalized;
-      updateFields['status'] = normalized[0].toUpperCase() + normalized.substring(1);
+      updateFields['status'] =
+          normalized[0].toUpperCase() + normalized.substring(1);
     }
     if (transactionId != null) {
       updateFields['transaction_id'] = transactionId;
@@ -532,7 +552,6 @@ class DBHelper {
     );
   }
 
-  // ================= PRODUCT CACHE OPERATIONS =================
   Future<void> saveProductsCache(List<ProductModel> products) async {
     final db = await database;
     final batch = db.batch();
@@ -577,14 +596,17 @@ class DBHelper {
 
   Future<ProductModel?> getCachedProductById(int id) async {
     final db = await database;
-    final res = await db.query('cached_products', where: 'id = ?', whereArgs: [id]);
+    final res = await db.query(
+      'cached_products',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (res.isNotEmpty) {
       return ProductModel.fromDbMap(res.first);
     }
     return null;
   }
 
-  // ================= DATABASE SEEDING & SINGLE SOURCE OF TRUTH =================
   Future<void> _syncCatalogData(Database db) async {
     final allCanonical = [
       ...LocalProductsData.getInitialProducts(),
@@ -603,8 +625,6 @@ class DBHelper {
     _catalogSyncedThisSession = true;
   }
 
-  /// Memastikan item di tabel favorites dan cart selalu memakai harga, judul, kategori,
-  /// dan gambar terbaru dari tabel cached_products berdasarkan product_id.
   Future<void> _syncCartAndFavoritesFromCache(Database db) async {
     try {
       await db.rawUpdate('''
@@ -633,7 +653,9 @@ class DBHelper {
       await _syncCatalogData(db);
       return;
     }
-    final countRes = await db.rawQuery('SELECT COUNT(*) as count FROM cached_products');
+    final countRes = await db.rawQuery(
+      'SELECT COUNT(*) as count FROM cached_products',
+    );
     final count = Sqflite.firstIntValue(countRes) ?? 0;
     if (count < 73) {
       await _syncCatalogData(db);

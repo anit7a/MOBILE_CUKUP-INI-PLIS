@@ -51,8 +51,8 @@ class OrderModel {
   final String? transactionId;
   final double totalAmount;
   final String paymentMethod;
-  String paymentStatus; // 'pending', 'paid', 'failed', 'expired', 'cancelled'
-  String orderStatus;   // 'diproses', 'dikirim', 'selesai'
+  String paymentStatus;
+  String orderStatus;
   final String shippingAddress;
   final String orderDate;
   final String? createdAt;
@@ -81,17 +81,16 @@ class OrderModel {
     this.expiryTime,
     this.items = const [],
   }) {
-    // Sinkronisasi field status lama bila disediakan
     if (status != null && status.isNotEmpty) {
       orderStatus = status.toLowerCase();
     }
   }
 
-  // Getter dan setter untuk status pengiriman (kompatibilitas kode lama)
   String get status {
     if (orderStatus.isEmpty) return 'Diproses';
-    // Format capitalize: 'diproses' -> 'Diproses'
-    return orderStatus[0].toUpperCase() + orderStatus.substring(1).toLowerCase();
+
+    return orderStatus[0].toUpperCase() +
+        orderStatus.substring(1).toLowerCase();
   }
 
   set status(String val) {
@@ -125,8 +124,14 @@ class OrderModel {
     };
   }
 
-  factory OrderModel.fromMap(Map<String, dynamic> map, [List<OrderItemModel>? items]) {
-    final rawOrderStatus = map['order_status'] as String? ?? map['status'] as String? ?? 'diproses';
+  factory OrderModel.fromMap(
+    Map<String, dynamic> map, [
+    List<OrderItemModel>? items,
+  ]) {
+    final rawOrderStatus =
+        map['order_status'] as String? ??
+        map['status'] as String? ??
+        'diproses';
     final rawPaymentStatus = map['payment_status'] as String? ?? 'paid';
 
     return OrderModel(

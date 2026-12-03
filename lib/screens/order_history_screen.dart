@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/order_model.dart';
 import '../database/db_helper.dart';
 import '../services/shared_pref_service.dart';
@@ -50,7 +51,8 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
     final res = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (context) => QrisPaymentScreen(order: order, clearCartOnSuccess: false),
+        builder: (context) =>
+            QrisPaymentScreen(order: order, clearCartOnSuccess: false),
       ),
     );
     if (res == true || mounted) {
@@ -70,12 +72,18 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Batal', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text(
+              'Batal',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-            child: const Text('Ya, Pesanan Diterima', style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'Ya, Pesanan Diterima',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -84,22 +92,24 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
     if (confirmed == true) {
       await DBHelper.instance.updateOrderStatus(order.id!, 'Selesai');
 
-      // Kirim Local Notification resmi sesuai spesifikasi
-      await NotificationService.instance.showOrderReceivedSuccess(order.orderNumber);
+      await NotificationService.instance.showOrderReceivedSuccess(
+        order.orderNumber,
+      );
 
       await loadOrders();
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Pesanan ${order.orderNumber} telah dikonfirmasi selesai'),
+          content: Text(
+            'Pesanan ${order.orderNumber} telah dikonfirmasi selesai',
+          ),
           backgroundColor: AppColors.success,
         ),
       );
     }
   }
 
-  // Mekanisme simulasi penjual internal untuk kebutuhan praktikum / pengujian
   void _openSellerSimulationDialog(OrderModel order) {
     if (order.id == null) return;
     showModalBottomSheet(
@@ -133,17 +143,31 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                 title: const Text('Ubah Status ke: Diproses'),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  await DBHelper.instance.updateOrderStatus(order.id!, 'Diproses');
+                  await DBHelper.instance.updateOrderStatus(
+                    order.id!,
+                    'Diproses',
+                  );
                   await loadOrders();
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.local_shipping_outlined, color: Colors.blue),
-                title: const Text('Ubah Status ke: Dikirim (Pesanan Dikirim Penjual)'),
+                leading: const Icon(
+                  Icons.local_shipping_outlined,
+                  color: Colors.blue,
+                ),
+                title: const Text(
+                  'Ubah Status ke: Dikirim (Pesanan Dikirim Penjual)',
+                ),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  await DBHelper.instance.updateOrderStatus(order.id!, 'Dikirim');
-                  await NotificationService.instance.showOrderStatusChanged(order.orderNumber, 'Dikirim');
+                  await DBHelper.instance.updateOrderStatus(
+                    order.id!,
+                    'Dikirim',
+                  );
+                  await NotificationService.instance.showOrderStatusChanged(
+                    order.orderNumber,
+                    'Dikirim',
+                  );
                   await loadOrders();
                 },
               ),
@@ -204,7 +228,11 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.inventory_2_outlined, size: 80, color: AppColors.textLight),
+              Icon(
+                Icons.inventory_2_outlined,
+                size: 80,
+                color: AppColors.textLight,
+              ),
               const SizedBox(height: 16),
               Text(
                 'Belum Ada Pesanan',
@@ -261,12 +289,13 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Order Header
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: AppColors.background,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
               border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
             child: Row(
@@ -286,16 +315,21 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     const SizedBox(height: 2),
                     Text(
                       order.orderDate,
-                      style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
                 Row(
                   children: [
-                    // Badge Pembayaran
                     if (isPendingPayment) ...[
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         margin: const EdgeInsets.only(right: 6),
                         decoration: BoxDecoration(
                           color: Colors.amber.shade50,
@@ -312,9 +346,12 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                         ),
                       ),
                     ],
-                    // Badge Status Pengiriman
+
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: statusColor.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(20),
@@ -335,7 +372,6 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
             ),
           ),
 
-          // Order Items
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -356,10 +392,18 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                                 ? Image.network(
                                     item.thumbnail,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) =>
-                                        Icon(Icons.image, size: 20, color: AppColors.textLight),
+                                    errorBuilder:
+                                        (context, error, stackTrace) => Icon(
+                                          Icons.image,
+                                          size: 20,
+                                          color: AppColors.textLight,
+                                        ),
                                   )
-                                : Icon(Icons.image, size: 20, color: AppColors.textLight),
+                                : Icon(
+                                    Icons.image,
+                                    size: 20,
+                                    color: AppColors.textLight,
+                                  ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -380,7 +424,10 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 '${item.quantity} x ${CurrencyHelper.formatRupiah(item.price)}',
-                                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12,
+                                ),
                               ),
                             ],
                           ),
@@ -400,7 +447,6 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
                 const Divider(height: 20),
 
-                // Order Meta & Details
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -425,27 +471,19 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Text('Metode: ', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     Text(
-                      order.paymentMethod,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Row(
-                  children: [
-                    Text('Status Pembayaran: ', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    Text(
-                      order.paymentStatus.toLowerCase() == 'paid'
-                          ? 'Berhasil (Lunas)'
-                          : (order.paymentStatus.toLowerCase() == 'pending'
-                              ? 'Menunggu Pembayaran'
-                              : order.paymentStatus.toUpperCase()),
+                      'Metode: ',
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: order.paymentStatus.toLowerCase() == 'paid' ? AppColors.success : AppColors.warning,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      order.paymentMethod,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -453,46 +491,97 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    Text('Status Pesanan: ', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Text(
+                      'Status Pembayaran: ',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      order.paymentStatus.toLowerCase() == 'paid'
+                          ? 'Berhasil (Lunas)'
+                          : (order.paymentStatus.toLowerCase() == 'pending'
+                                ? 'Menunggu Pembayaran'
+                                : order.paymentStatus.toUpperCase()),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: order.paymentStatus.toLowerCase() == 'paid'
+                            ? AppColors.success
+                            : AppColors.warning,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    Text(
+                      'Status Pesanan: ',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                     Text(
                       order.status,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: statusColor),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: statusColor,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 3),
                 Text(
                   'Alamat: ${order.shippingAddress}',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
 
                 const SizedBox(height: 14),
 
-                // Action Khusus Pembayaran Pending (QRIS)
                 if (isPendingPayment) ...[
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: () => _openQrisScreen(order),
-                      icon: const Icon(Icons.qr_code_2, size: 18, color: Colors.white),
+                      icon: const Icon(
+                        Icons.qr_code_2,
+                        size: 18,
+                        color: Colors.white,
+                      ),
                       label: const Text(
                         'Lanjutkan Pembayaran',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
                 ] else if (order.status.toLowerCase() == 'dikirim') ...[
-                  // Tombol Pesanan Diterima hanya saat status pengiriman Dikirim
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
                       onPressed: () => _confirmOrderReceived(order),
-                      icon: const Icon(Icons.check_circle, color: Colors.white, size: 18),
+                      icon: const Icon(
+                        Icons.check_circle,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                       label: const Text(
                         'Pesanan Diterima',
                         style: TextStyle(
@@ -504,7 +593,9 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
@@ -515,12 +606,18 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.success.withOpacity(0.08),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.success.withOpacity(0.3)),
+                      border: Border.all(
+                        color: AppColors.success.withOpacity(0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.check_circle_outline, color: AppColors.success, size: 18),
+                        Icon(
+                          Icons.check_circle_outline,
+                          color: AppColors.success,
+                          size: 18,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Pesanan Telah Selesai',
@@ -534,10 +631,12 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     ),
                   ),
                 ] else ...[
-                  // Untuk status Diproses: User melihat info sedang dikemas
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.background,
                       borderRadius: BorderRadius.circular(8),
@@ -545,12 +644,19 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.access_time, size: 16, color: AppColors.warning),
+                        Icon(
+                          Icons.access_time,
+                          size: 16,
+                          color: AppColors.warning,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Pesanan sedang dikemas oleh penjual',
-                            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -558,18 +664,26 @@ class OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   ),
                 ],
 
-                // Opsi Simulasi Penjual untuk Praktikum
                 if (order.status.toLowerCase() != 'selesai')
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton.icon(
                       onPressed: () => _openSellerSimulationDialog(order),
-                      icon: const Icon(Icons.settings_suggest_outlined, size: 14),
-                      label: const Text('Simulasi Toko', style: TextStyle(fontSize: 11)),
+                      icon: const Icon(
+                        Icons.settings_suggest_outlined,
+                        size: 14,
+                      ),
+                      label: const Text(
+                        'Simulasi Toko',
+                        style: TextStyle(fontSize: 11),
+                      ),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.textLight,
                         visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 0,
+                        ),
                       ),
                     ),
                   ),

@@ -3,9 +3,6 @@ import '../models/product_model.dart';
 class LocalProductsData {
   static List<ProductModel> getInitialProducts() {
     return [
-      // ==========================================
-      // A. SKINCARE - FACIAL WASH (6 Produk)
-      // ==========================================
       ProductModel(
         id: 1001,
         title: 'Gentle Hydrating Cleanser',
@@ -17,7 +14,9 @@ class LocalProductsData {
         stock: 55,
         brand: 'Glow Botanics',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/890/600/527/4106/front_en.6.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/890/600/527/4106/front_en.6.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/890/600/527/4106/front_en.6.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1002,
@@ -30,7 +29,9 @@ class LocalProductsData {
         stock: 42,
         brand: 'Clear Skin Lab',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/333/787/578/4054/front_en.21.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/333/787/578/4054/front_en.21.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/333/787/578/4054/front_en.21.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1003,
@@ -43,7 +44,9 @@ class LocalProductsData {
         stock: 38,
         brand: 'Lumiere Skin',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/890/152/600/5208/front_en.6.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/890/152/600/5208/front_en.6.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/890/152/600/5208/front_en.6.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1004,
@@ -56,7 +59,9 @@ class LocalProductsData {
         stock: 60,
         brand: 'Calm Derm',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/890/614/770/0242/front_en.9.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/890/614/770/0242/front_en.9.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/890/614/770/0242/front_en.9.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1005,
@@ -69,7 +74,9 @@ class LocalProductsData {
         stock: 30,
         brand: 'Pure Essence',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/880/941/647/0511/front_en.15.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/880/941/647/0511/front_en.15.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/880/941/647/0511/front_en.15.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1006,
@@ -82,12 +89,11 @@ class LocalProductsData {
         stock: 45,
         brand: 'Derma Pore',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/357/466/014/9807/front_fr.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/357/466/014/9807/front_fr.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/357/466/014/9807/front_fr.3.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // A. SKINCARE - TONER (6 Produk)
-      // ==========================================
       ProductModel(
         id: 1007,
         title: 'Hydrating Essence Toner',
@@ -99,7 +105,9 @@ class LocalProductsData {
         stock: 50,
         brand: 'Glow Botanics',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/880/958/107/4767/front_fr.5.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/880/958/107/4767/front_fr.5.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/880/958/107/4767/front_fr.5.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1008,
@@ -112,7 +120,9 @@ class LocalProductsData {
         stock: 35,
         brand: 'Clear Skin Lab',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/505/756/629/5468/front_en.5.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/505/756/629/5468/front_en.5.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/505/756/629/5468/front_en.5.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1009,
@@ -125,7 +135,9 @@ class LocalProductsData {
         stock: 28,
         brand: 'Lumiere Skin',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/890/611/841/4215/front_en.15.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/890/611/841/4215/front_en.15.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/890/611/841/4215/front_en.15.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1010,
@@ -138,7 +150,9 @@ class LocalProductsData {
         stock: 65,
         brand: 'Calm Derm',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/942/100/870/2610/front_en.5.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/942/100/870/2610/front_en.5.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/942/100/870/2610/front_en.5.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1011,
@@ -151,7 +165,9 @@ class LocalProductsData {
         stock: 40,
         brand: 'Pure Essence',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/871/923/801/1321/front_ru.5.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/871/923/801/1321/front_ru.5.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/871/923/801/1321/front_ru.5.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1012,
@@ -164,12 +180,11 @@ class LocalProductsData {
         stock: 52,
         brand: 'Derma Pore',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/880/619/401/6283/front_en.6.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/880/619/401/6283/front_en.6.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/880/619/401/6283/front_en.6.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // A. SKINCARE - MOISTURIZER (6 Produk)
-      // ==========================================
       ProductModel(
         id: 1013,
         title: 'Ceramide Barrier Repair Cream',
@@ -181,7 +196,9 @@ class LocalProductsData {
         stock: 80,
         brand: 'Glow Botanics',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/890/614/770/0273/front_en.25.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/890/614/770/0273/front_en.25.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/890/614/770/0273/front_en.25.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1014,
@@ -194,7 +211,9 @@ class LocalProductsData {
         stock: 45,
         brand: 'Clear Skin Lab',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/890/103/070/2761/front_en.5.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/890/103/070/2761/front_en.5.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/890/103/070/2761/front_en.5.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1015,
@@ -207,7 +226,9 @@ class LocalProductsData {
         stock: 35,
         brand: 'Calm Derm',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/370/112/981/2099/front_es.8.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/370/112/981/2099/front_es.8.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/370/112/981/2099/front_es.8.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1016,
@@ -220,7 +241,9 @@ class LocalProductsData {
         stock: 30,
         brand: 'Lumiere Skin',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/360/597/036/0757/front_en.23.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/360/597/036/0757/front_en.23.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/360/597/036/0757/front_en.23.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1017,
@@ -233,7 +256,9 @@ class LocalProductsData {
         stock: 50,
         brand: 'Pure Essence',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/030/299/391/7564/front_en.4.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/030/299/391/7564/front_en.4.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/030/299/391/7564/front_en.4.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1018,
@@ -246,12 +271,11 @@ class LocalProductsData {
         stock: 25,
         brand: 'Derma Pore',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/060/933/257/0160/front_nl.4.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/060/933/257/0160/front_nl.4.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/060/933/257/0160/front_nl.4.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // A. SKINCARE - SUNSCREEN (6 Produk)
-      // ==========================================
       ProductModel(
         id: 1019,
         title: 'Aqua Light Daily Sunscreen SPF 50+ PA++++',
@@ -263,7 +287,9 @@ class LocalProductsData {
         stock: 90,
         brand: 'Glow Botanics',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/880/957/626/1592/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/880/957/626/1592/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/880/957/626/1592/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1020,
@@ -276,7 +302,9 @@ class LocalProductsData {
         stock: 65,
         brand: 'Clear Skin Lab',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/333/787/594/5622/front_nl.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/333/787/594/5622/front_nl.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/333/787/594/5622/front_nl.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1021,
@@ -289,7 +317,9 @@ class LocalProductsData {
         stock: 40,
         brand: 'Lumiere Skin',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/333/787/591/7407/front_es.9.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/333/787/591/7407/front_es.9.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/333/787/591/7407/front_es.9.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1022,
@@ -302,7 +332,9 @@ class LocalProductsData {
         stock: 35,
         brand: 'Calm Derm',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/360/600/064/2669/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/360/600/064/2669/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/360/600/064/2669/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1023,
@@ -315,7 +347,9 @@ class LocalProductsData {
         stock: 55,
         brand: 'Pure Essence',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/366/236/100/2146/front_en.4.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/366/236/100/2146/front_en.4.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/366/236/100/2146/front_en.4.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1024,
@@ -328,12 +362,11 @@ class LocalProductsData {
         stock: 45,
         brand: 'Derma Pore',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/081/002/017/0177/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/081/002/017/0177/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/081/002/017/0177/front_en.3.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // A. SKINCARE - SERUM (5 Produk)
-      // ==========================================
       ProductModel(
         id: 1025,
         title: 'Niacinamide 10% + Zinc 1% Bright Serum',
@@ -345,7 +378,9 @@ class LocalProductsData {
         stock: 75,
         brand: 'Glow Botanics',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/081/005/296/0166/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/081/005/296/0166/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/081/005/296/0166/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1026,
@@ -358,7 +393,9 @@ class LocalProductsData {
         stock: 60,
         brand: 'Clear Skin Lab',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/333/787/558/3626/front_fr.8.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/333/787/558/3626/front_fr.8.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/333/787/558/3626/front_fr.8.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1027,
@@ -371,7 +408,9 @@ class LocalProductsData {
         stock: 40,
         brand: 'Lumiere Skin',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/360/054/253/6837/front_nl.7.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/360/054/253/6837/front_nl.7.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/360/054/253/6837/front_nl.7.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1028,
@@ -384,7 +423,9 @@ class LocalProductsData {
         stock: 30,
         brand: 'Calm Derm',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/333/787/569/4469/front_en.7.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/333/787/569/4469/front_en.7.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/333/787/569/4469/front_en.7.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1029,
@@ -397,12 +438,11 @@ class LocalProductsData {
         stock: 50,
         brand: 'Derma Pore',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/370/115/470/1160/front_fr.10.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/370/115/470/1160/front_fr.10.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/370/115/470/1160/front_fr.10.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // A. SKINCARE - MASKER WAJAH (4 Produk)
-      // ==========================================
       ProductModel(
         id: 1030,
         title: 'Mugwort Pore Clarifying Wash Off Pack',
@@ -414,7 +454,9 @@ class LocalProductsData {
         stock: 45,
         brand: 'Glow Botanics',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/899/313/769/9549/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/899/313/769/9549/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/899/313/769/9549/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1031,
@@ -427,7 +469,9 @@ class LocalProductsData {
         stock: 70,
         brand: 'Lumiere Skin',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/880/947/916/6444/front_en.8.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/880/947/916/6444/front_en.8.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/880/947/916/6444/front_en.8.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1032,
@@ -440,7 +484,9 @@ class LocalProductsData {
         stock: 40,
         brand: 'Derma Pore',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/000/712/493/5553/front_en.9.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/000/712/493/5553/front_en.9.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/000/712/493/5553/front_en.9.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1033,
@@ -453,12 +499,11 @@ class LocalProductsData {
         stock: 35,
         brand: 'Pure Essence',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/000/108/720/3246/front_fr.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/000/108/720/3246/front_fr.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/000/108/720/3246/front_fr.3.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // B. MAKEUP - LIP TINT (5 Produk)
-      // ==========================================
       ProductModel(
         id: 1034,
         title: 'Juicy Dewy Lip Tint - Cherry Red',
@@ -470,7 +515,9 @@ class LocalProductsData {
         stock: 95,
         brand: 'Glow Chic',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/880/966/802/2940/front_en.6.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/880/966/802/2940/front_en.6.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/880/966/802/2940/front_en.6.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1035,
@@ -483,7 +530,9 @@ class LocalProductsData {
         stock: 80,
         brand: 'Velvet Touch',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/880/962/524/2732/front_en.4.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/880/962/524/2732/front_en.4.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/880/962/524/2732/front_en.4.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1036,
@@ -496,7 +545,9 @@ class LocalProductsData {
         stock: 60,
         brand: 'Lumiere Beauty',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/880/961/186/3118/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/880/961/186/3118/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/880/961/186/3118/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1037,
@@ -509,7 +560,9 @@ class LocalProductsData {
         stock: 75,
         brand: 'Pop Color',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/899/445/239/0289/front_en.6.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/899/445/239/0289/front_en.6.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/899/445/239/0289/front_en.6.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1038,
@@ -522,12 +575,11 @@ class LocalProductsData {
         stock: 65,
         brand: 'Glow Chic',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/366/667/081/8818/front_en.4.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/366/667/081/8818/front_en.4.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/366/667/081/8818/front_en.4.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // B. MAKEUP - LIPSTICK (5 Produk)
-      // ==========================================
       ProductModel(
         id: 1039,
         title: 'Ultra Matte Creamy Lipstick - Crimson Bold',
@@ -539,7 +591,9 @@ class LocalProductsData {
         stock: 50,
         brand: 'Velvet Touch',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/077/360/204/0605/front_en.8.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/077/360/204/0605/front_en.8.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/077/360/204/0605/front_en.8.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1040,
@@ -552,7 +606,9 @@ class LocalProductsData {
         stock: 40,
         brand: 'Lumiere Beauty',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/305/408/005/5846/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/305/408/005/5846/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/305/408/005/5846/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1041,
@@ -565,7 +621,9 @@ class LocalProductsData {
         stock: 55,
         brand: 'Pop Color',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/360/053/146/9498/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/360/053/146/9498/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/360/053/146/9498/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1042,
@@ -578,7 +636,9 @@ class LocalProductsData {
         stock: 45,
         brand: 'Glow Chic',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/405/972/923/3301/front_en.11.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/405/972/923/3301/front_en.11.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/405/972/923/3301/front_en.11.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1043,
@@ -591,12 +651,11 @@ class LocalProductsData {
         stock: 35,
         brand: 'Velvet Touch',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/085/558/600/4375/front_en.5.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/085/558/600/4375/front_en.5.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/085/558/600/4375/front_en.5.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // B. MAKEUP - FOUNDATION DAN CUSHION (5 Produk)
-      // ==========================================
       ProductModel(
         id: 1044,
         title: 'Flawless Air Cushion SPF 35 - Natural Beige',
@@ -608,7 +667,9 @@ class LocalProductsData {
         stock: 60,
         brand: 'Glow Chic',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/880/992/813/5892/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/880/992/813/5892/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/880/992/813/5892/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1045,
@@ -621,7 +682,9 @@ class LocalProductsData {
         stock: 45,
         brand: 'Lumiere Beauty',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/425/094/759/8313/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/425/094/759/8313/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/425/094/759/8313/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1046,
@@ -634,7 +697,9 @@ class LocalProductsData {
         stock: 50,
         brand: 'Velvet Touch',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/880/982/070/5384/front_en.4.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/880/982/070/5384/front_en.4.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/880/982/070/5384/front_en.4.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1047,
@@ -647,7 +712,9 @@ class LocalProductsData {
         stock: 40,
         brand: 'Pop Color',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/360/053/132/4483/front_nl.13.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/360/053/132/4483/front_nl.13.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/360/053/132/4483/front_nl.13.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1048,
@@ -660,12 +727,11 @@ class LocalProductsData {
         stock: 65,
         brand: 'Glow Chic',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/360/052/361/4431/front_nl.12.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/360/052/361/4431/front_nl.12.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/360/052/361/4431/front_nl.12.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // B. MAKEUP - BLUSH ON (4 Produk)
-      // ==========================================
       ProductModel(
         id: 1049,
         title: 'Silky Powder Blush - Sweet Coral',
@@ -677,7 +743,9 @@ class LocalProductsData {
         stock: 70,
         brand: 'Glow Chic',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/305/250/375/7438/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/305/250/375/7438/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/305/250/375/7438/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1050,
@@ -690,7 +758,9 @@ class LocalProductsData {
         stock: 55,
         brand: 'Lumiere Beauty',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/405/972/944/7395/front_nl.9.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/405/972/944/7395/front_nl.9.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/405/972/944/7395/front_nl.9.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1051,
@@ -703,7 +773,9 @@ class LocalProductsData {
         stock: 45,
         brand: 'Velvet Touch',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/405/972/944/7371/front_en.14.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/405/972/944/7371/front_en.14.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/405/972/944/7371/front_en.14.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1052,
@@ -716,12 +788,11 @@ class LocalProductsData {
         stock: 35,
         brand: 'Pop Color',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/360/052/162/7402/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/360/052/162/7402/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/360/052/162/7402/front_en.3.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // B. MAKEUP - BEDAK (4 Produk)
-      // ==========================================
       ProductModel(
         id: 1053,
         title: 'Ultra Translucent Loose Powder',
@@ -733,7 +804,9 @@ class LocalProductsData {
         stock: 85,
         brand: 'Glow Chic',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/405/972/938/2665/front_nl.9.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/405/972/938/2665/front_nl.9.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/405/972/938/2665/front_nl.9.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1054,
@@ -746,7 +819,9 @@ class LocalProductsData {
         stock: 50,
         brand: 'Lumiere Beauty',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/077/360/273/6850/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/077/360/273/6850/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/077/360/273/6850/front_en.3.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1055,
@@ -759,7 +834,9 @@ class LocalProductsData {
         stock: 75,
         brand: 'Pop Color',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/425/058/773/5543/front_en.6.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/425/058/773/5543/front_en.6.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/425/058/773/5543/front_en.6.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1056,
@@ -772,12 +849,11 @@ class LocalProductsData {
         stock: 40,
         brand: 'Velvet Touch',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/402/145/761/0099/front_en.6.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/402/145/761/0099/front_en.6.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/402/145/761/0099/front_en.6.400.jpg',
+        ],
       ),
 
-      // ==========================================
-      // B. MAKEUP - MASCARA DAN EYELINER (4 Produk)
-      // ==========================================
       ProductModel(
         id: 1057,
         title: 'Hypercurl Waterproof Mascara 24H',
@@ -789,7 +865,9 @@ class LocalProductsData {
         stock: 90,
         brand: 'Glow Chic',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/000/003/016/6967/front_nl.10.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/000/003/016/6967/front_nl.10.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/000/003/016/6967/front_nl.10.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1058,
@@ -802,7 +880,9 @@ class LocalProductsData {
         stock: 80,
         brand: 'Pop Color',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/425/058/777/2173/front_en.9.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/425/058/777/2173/front_en.9.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/425/058/777/2173/front_en.9.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1059,
@@ -815,7 +895,9 @@ class LocalProductsData {
         stock: 60,
         brand: 'Velvet Touch',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/360/052/350/3285/front_en.6.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/360/052/350/3285/front_en.6.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/360/052/350/3285/front_en.6.400.jpg',
+        ],
       ),
       ProductModel(
         id: 1060,
@@ -828,13 +910,13 @@ class LocalProductsData {
         stock: 70,
         brand: 'Lumiere Beauty',
         thumbnail: 'https://images.openbeautyfacts.org/images/products/360/053/153/1065/front_en.3.400.jpg',
-        images: ['https://images.openbeautyfacts.org/images/products/360/053/153/1065/front_en.3.400.jpg'],
+        images: [
+          'https://images.openbeautyfacts.org/images/products/360/053/153/1065/front_en.3.400.jpg',
+        ],
       ),
     ];
   }
 
-  /// 13 Produk Resmi Katalog API (Beauty, Parfum, Body Care) dengan harga Rupiah & kategori akurat
-  /// Digunakan untuk konsistensi offline cache dan sinkronisasi awal SQLite
   static List<ProductModel> getInitialApiProducts() {
     return [
       ProductModel(
@@ -849,7 +931,9 @@ class LocalProductsData {
         brand: 'Essence',
         sku: 'BEA-ESS-ESS-001',
         thumbnail: 'https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp',
-        images: ['https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/1.webp'],
+        images: [
+          'https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/1.webp',
+        ],
       ),
       ProductModel(
         id: 2,
@@ -863,7 +947,9 @@ class LocalProductsData {
         brand: 'Glamour Beauty',
         sku: 'BEA-GLA-EYE-002',
         thumbnail: 'https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp',
-        images: ['https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/1.webp'],
+        images: [
+          'https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/1.webp',
+        ],
       ),
       ProductModel(
         id: 3,
@@ -877,7 +963,9 @@ class LocalProductsData {
         brand: 'Velvet Touch',
         sku: 'BEA-VEL-POW-003',
         thumbnail: 'https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp',
-        images: ['https://cdn.dummyjson.com/product-images/beauty/powder-canister/1.webp'],
+        images: [
+          'https://cdn.dummyjson.com/product-images/beauty/powder-canister/1.webp',
+        ],
       ),
       ProductModel(
         id: 4,
@@ -891,7 +979,9 @@ class LocalProductsData {
         brand: 'Chic Cosmetics',
         sku: 'BEA-CHI-LIP-004',
         thumbnail: 'https://cdn.dummyjson.com/product-images/beauty/red-lipstick/thumbnail.webp',
-        images: ['https://cdn.dummyjson.com/product-images/beauty/red-lipstick/1.webp'],
+        images: [
+          'https://cdn.dummyjson.com/product-images/beauty/red-lipstick/1.webp',
+        ],
       ),
       ProductModel(
         id: 5,
@@ -905,7 +995,9 @@ class LocalProductsData {
         brand: 'Nail Couture',
         sku: 'BEA-NAI-NAI-005',
         thumbnail: 'https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/thumbnail.webp',
-        images: ['https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/1.webp'],
+        images: [
+          'https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/1.webp',
+        ],
       ),
       ProductModel(
         id: 6,
@@ -1040,5 +1132,4 @@ class LocalProductsData {
       ),
     ];
   }
-
 }

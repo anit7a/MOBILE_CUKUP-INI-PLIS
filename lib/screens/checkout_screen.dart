@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../models/cart_item_model.dart';
 import '../models/order_model.dart';
 import '../database/db_helper.dart';
@@ -61,8 +63,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final user = await DBHelper.instance.getUserById(userId);
       if (user != null) {
         if (_nameController.text.isEmpty) _nameController.text = user.name;
-        if (_phoneController.text.isEmpty && user.phone.isNotEmpty) _phoneController.text = user.phone;
-        if (_addressController.text.isEmpty) _addressController.text = user.address;
+        if (_phoneController.text.isEmpty && user.phone.isNotEmpty)
+          _phoneController.text = user.phone;
+        if (_addressController.text.isEmpty)
+          _addressController.text = user.address;
       }
     }
   }
@@ -95,7 +99,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (_userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Sesi pengguna tidak valid. Silakan login kembali.'),
+          content: const Text(
+            'Sesi pengguna tidak valid. Silakan login kembali.',
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -107,24 +113,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     });
 
     try {
-      // Simpan/update profil jika ada input nomor telepon atau alamat
       final user = await DBHelper.instance.getUserById(_userId!);
       if (user != null) {
-        await DBHelper.instance.updateUserProfile(user.copyWith(
-          name: name,
-          phone: phone.isNotEmpty ? phone : user.phone,
-          address: address,
-        ));
+        await DBHelper.instance.updateUserProfile(
+          user.copyWith(
+            name: name,
+            phone: phone.isNotEmpty ? phone : user.phone,
+            address: address,
+          ),
+        );
       }
 
-      // Buat nomor pesanan unik
       final randomNum = Random().nextInt(9000) + 1000;
-      final orderNumber = 'GB-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}-$randomNum';
+      final orderNumber =
+          'GB-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}-$randomNum';
 
-      final fullShippingInfo = phone.isNotEmpty ? '$name ($phone)\n$address' : '$name\n$address';
+      final fullShippingInfo = phone.isNotEmpty
+          ? '$name ($phone)\n$address'
+          : '$name\n$address';
 
       if (_selectedPayment.contains('QRIS')) {
-        // Alur Pembayaran QRIS Simulasi Internal
         final expiryDt = DateTime.now().add(const Duration(minutes: 15));
         final expiryTime = expiryDt.toLocal().toString().split('.')[0];
 
@@ -141,17 +149,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         );
 
         final orderItems = widget.cartItems
-            .map((c) => OrderItemModel(
-                  productId: c.productId,
-                  title: c.title,
-                  price: c.price,
-                  thumbnail: c.thumbnail,
-                  quantity: c.quantity,
-                ))
+            .map(
+              (c) => OrderItemModel(
+                productId: c.productId,
+                title: c.title,
+                price: c.price,
+                thumbnail: c.thumbnail,
+                quantity: c.quantity,
+              ),
+            )
             .toList();
 
-        // Simpan pesanan ke SQLite dengan status pending
-        // Keranjang tidak dihapus di sini, melainkan setelah pembayaran dikonfirmasi di QrisPaymentScreen
         await DBHelper.instance.createOrder(
           order: order,
           items: orderItems,
@@ -163,7 +171,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           _isProcessing = false;
         });
 
-        // Arahkan ke Layar Pembayaran QRIS menggantikan halaman checkout
         await Navigator.pushReplacement(
           context,
           MaterialPageRoute(
@@ -176,7 +183,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         return;
       }
 
-      // Alur Non-QRIS (Transfer Bank / COD / E-Wallet manual)
       final order = OrderModel(
         userId: _userId!,
         orderNumber: orderNumber,
@@ -189,36 +195,40 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       );
 
       final orderItems = widget.cartItems
-          .map((c) => OrderItemModel(
-                productId: c.productId,
-                title: c.title,
-                price: c.price,
-                thumbnail: c.thumbnail,
-                quantity: c.quantity,
-              ))
-            .toList();
+          .map(
+            (c) => OrderItemModel(
+              productId: c.productId,
+              title: c.title,
+              price: c.price,
+              thumbnail: c.thumbnail,
+              quantity: c.quantity,
+            ),
+          )
+          .toList();
 
-      // Simpan transaksi & detail ke SQLite (hanya hapus keranjang jika BUKAN pembelian langsung)
       await DBHelper.instance.createOrder(
         order: order,
         items: orderItems,
         clearUserCart: !widget.isDirectPurchase,
       );
 
-      // Picu notifikasi pesanan berhasil dibuat
-      await NotificationService.instance.showOrderSuccess(orderNumber, widget.totalPrice);
+      await NotificationService.instance.showOrderSuccess(
+        orderNumber,
+        widget.totalPrice,
+      );
 
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
       });
 
-      // Tampilkan dialog sukses
       await showDialog(
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Row(
             children: [
               Icon(Icons.check_circle, color: AppColors.success, size: 28),
@@ -230,9 +240,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Nomor Pesanan: $orderNumber', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                'Nomor Pesanan: $orderNumber',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 8),
-              Text('Total Pembayaran: ${CurrencyHelper.formatRupiah(widget.totalPrice)}'),
+              Text(
+                'Total Pembayaran: ${CurrencyHelper.formatRupiah(widget.totalPrice)}',
+              ),
               const SizedBox(height: 4),
               Text('Metode: $_selectedPayment'),
               const SizedBox(height: 12),
@@ -246,10 +261,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(ctx);
-                Navigator.pop(context, true); // Kembali dan refresh keranjang/pesanan
+                Navigator.pop(
+                  context,
+                  true,
+                ); // Kembali dan refresh keranjang/pesanan
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-              child: const Text('Lihat Pesanan', style: TextStyle(color: Colors.white)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+              ),
+              child: const Text(
+                'Lihat Pesanan',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -292,7 +315,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Informasi Pembeli & Alamat Pengiriman
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -322,8 +344,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     controller: _nameController,
                     decoration: InputDecoration(
                       labelText: 'Nama Pembeli',
-                      labelStyle: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                      prefixIcon: Icon(Icons.person_outline, color: AppColors.textLight, size: 20),
+                      labelStyle: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.person_outline,
+                        color: AppColors.textLight,
+                        size: 20,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: AppColors.border),
@@ -344,8 +373,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
                       labelText: 'Nomor Telepon / WhatsApp',
-                      labelStyle: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                      prefixIcon: Icon(Icons.phone_outlined, color: AppColors.textLight, size: 20),
+                      labelStyle: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.phone_outlined,
+                        color: AppColors.textLight,
+                        size: 20,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: AppColors.border),
@@ -366,10 +402,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     maxLines: 2,
                     decoration: InputDecoration(
                       labelText: 'Alamat Lengkap Pengiriman',
-                      labelStyle: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                      labelStyle: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
                       hintText: 'Jl. Mawar No. 12, Kel. Sukajadi, Kota...',
-                      hintStyle: TextStyle(color: AppColors.textLight, fontSize: 13),
-                      prefixIcon: Icon(Icons.location_on_outlined, color: AppColors.textLight, size: 20),
+                      hintStyle: TextStyle(
+                        color: AppColors.textLight,
+                        fontSize: 13,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.location_on_outlined,
+                        color: AppColors.textLight,
+                        size: 20,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: AppColors.border),
@@ -390,7 +436,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
             const SizedBox(height: 16),
 
-            // Metode Pembayaran
             Material(
               color: AppColors.surface,
               shape: RoundedRectangleBorder(
@@ -423,7 +468,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           method,
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: _selectedPayment == method ? FontWeight.bold : FontWeight.normal,
+                            fontWeight: _selectedPayment == method
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                             color: AppColors.textPrimary,
                           ),
                         ),
@@ -447,7 +494,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
             const SizedBox(height: 16),
 
-            // Ringkasan Pesanan
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -460,7 +506,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.receipt_long_outlined, color: AppColors.primary),
+                      Icon(
+                        Icons.receipt_long_outlined,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'Ringkasan Pesanan (${widget.cartItems.length} Produk)',
@@ -488,10 +537,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   ? Image.network(
                                       item.thumbnail,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (context, error, stackTrace) =>
-                                          Icon(Icons.image, size: 20, color: AppColors.textLight),
+                                      errorBuilder:
+                                          (context, error, stackTrace) => Icon(
+                                            Icons.image,
+                                            size: 20,
+                                            color: AppColors.textLight,
+                                          ),
                                     )
-                                  : Icon(Icons.image, size: 20, color: AppColors.textLight),
+                                  : Icon(
+                                      Icons.image,
+                                      size: 20,
+                                      color: AppColors.textLight,
+                                    ),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -512,7 +569,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   '${item.quantity} x ${CurrencyHelper.formatRupiah(item.price)}',
-                                  style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ],
                             ),
@@ -569,13 +629,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: _isProcessing
                 ? const SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
                   )
                 : Text(
                     'Konfirmasi & Bayar (${CurrencyHelper.formatRupiah(widget.totalPrice)})',

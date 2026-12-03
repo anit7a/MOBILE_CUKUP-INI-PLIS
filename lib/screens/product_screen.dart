@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/product_model.dart';
 import '../models/cart_item_model.dart';
 import '../models/favorite_model.dart';
@@ -27,7 +28,7 @@ class ProductScreenState extends State<ProductScreen> {
 
   String _selectedCategory = 'Semua';
   final String _selectedBrand = 'Semua';
-  String _selectedSort = 'Default'; // 'Default', 'Harga Terendah', 'Harga Tertinggi', 'Rating Tertinggi'
+  String _selectedSort = 'Default';
 
   int? _currentUserId;
   Set<int> _favoriteProductIds = {};
@@ -120,16 +121,14 @@ class ProductScreenState extends State<ProductScreen> {
     });
 
     try {
-      // 1. Ambil seluruh 73 produk terpadu dari SQLite (60 lokal + 13 API ter-normalisasi)
-      final localProducts = await DBHelper.instance.getAllProductsFromLocalAndCache();
+      final localProducts = await DBHelper.instance
+          .getAllProductsFromLocalAndCache();
 
-      // 2. Refresh data produk kosmetik, parfum, dan body care dari DummyJSON API
       List<ProductModel> apiProducts = [];
       try {
         apiProducts = await ApiService.getAllCosmeticApiProducts();
       } catch (_) {}
 
-      // 3. Gabungkan produk secara konsisten berdasarkan product_id
       final Map<int, ProductModel> combinedMap = {};
       for (final p in localProducts) {
         combinedMap[p.id] = p;
@@ -140,7 +139,8 @@ class ProductScreenState extends State<ProductScreen> {
         }
       }
 
-      final combinedList = combinedMap.values.toList()..sort((a, b) => a.id.compareTo(b.id));
+      final combinedList = combinedMap.values.toList()
+        ..sort((a, b) => a.id.compareTo(b.id));
 
       if (mounted) {
         setState(() {
@@ -162,7 +162,6 @@ class ProductScreenState extends State<ProductScreen> {
   void _applyFilters() {
     List<ProductModel> temp = List.from(_allProducts);
 
-    // Filter Kategori
     if (_selectedCategory != 'Semua') {
       final sel = _selectedCategory.toLowerCase();
       temp = temp.where((p) {
@@ -177,12 +176,12 @@ class ProductScreenState extends State<ProductScreen> {
       }).toList();
     }
 
-    // Filter Brand
     if (_selectedBrand != 'Semua') {
-      temp = temp.where((p) => p.brand.toLowerCase() == _selectedBrand.toLowerCase()).toList();
+      temp = temp
+          .where((p) => p.brand.toLowerCase() == _selectedBrand.toLowerCase())
+          .toList();
     }
 
-    // Filter Search
     final query = _searchController.text.trim().toLowerCase();
     if (query.isNotEmpty) {
       temp = temp.where((p) {
@@ -193,7 +192,6 @@ class ProductScreenState extends State<ProductScreen> {
       }).toList();
     }
 
-    // Sorting
     if (_selectedSort == 'Harga Terendah') {
       temp.sort((a, b) => a.price.compareTo(b.price));
     } else if (_selectedSort == 'Harga Tertinggi') {
@@ -232,7 +230,11 @@ class ProductScreenState extends State<ProductScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(isFav ? '${product.title} ditambahkan ke favorit' : '${product.title} dihapus dari favorit'),
+        content: Text(
+          isFav
+              ? '${product.title} ditambahkan ke favorit'
+              : '${product.title} dihapus dari favorit',
+        ),
         duration: const Duration(seconds: 1),
         backgroundColor: isFav ? AppColors.primary : AppColors.textSecondary,
       ),
@@ -283,10 +285,8 @@ class ProductScreenState extends State<ProductScreen> {
               'assets/images/logo.png',
               height: 30,
               fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => Icon(
-                Icons.spa,
-                color: AppColors.primary,
-              ),
+              errorBuilder: (context, error, stackTrace) =>
+                  Icon(Icons.spa, color: AppColors.primary),
             ),
             const SizedBox(width: 8),
             Text(
@@ -302,14 +302,14 @@ class ProductScreenState extends State<ProductScreen> {
       ),
       body: Column(
         children: [
-          // Search Bar
           Container(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
             color: AppColors.surface,
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Cari kosmetik (cth: facial wash, serum, lipstick)...',
+                hintText:
+                    'Cari kosmetik (cth: facial wash, serum, lipstick)...',
                 hintStyle: TextStyle(color: AppColors.textLight, fontSize: 13),
                 prefixIcon: Icon(Icons.search, color: AppColors.primary),
                 suffixIcon: _searchController.text.isNotEmpty
@@ -323,7 +323,10 @@ class ProductScreenState extends State<ProductScreen> {
                     : null,
                 filled: true,
                 fillColor: AppColors.background,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 0,
+                  horizontal: 16,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide(color: AppColors.border),
@@ -341,7 +344,6 @@ class ProductScreenState extends State<ProductScreen> {
             ),
           ),
 
-          // Horizontal Filter Chips (Kategori Kosmetik)
           Container(
             height: 46,
             color: AppColors.surface,
@@ -354,13 +356,20 @@ class ProductScreenState extends State<ProductScreen> {
                 final isSelected = _selectedCategory == cat;
 
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 5,
+                  ),
                   child: FilterChip(
                     label: Text(
                       cat,
                       style: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.textSecondary,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.textSecondary,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         fontSize: 12,
                       ),
                     ),
@@ -370,7 +379,9 @@ class ProductScreenState extends State<ProductScreen> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                       side: BorderSide(
-                        color: isSelected ? AppColors.primary : AppColors.border,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.border,
                       ),
                     ),
                     showCheckmark: false,
@@ -386,7 +397,6 @@ class ProductScreenState extends State<ProductScreen> {
             ),
           ),
 
-          // Bar Sorting & Total Produk
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             color: AppColors.surface,
@@ -405,12 +415,28 @@ class ProductScreenState extends State<ProductScreen> {
                   child: DropdownButton<String>(
                     value: _selectedSort,
                     icon: Icon(Icons.sort, color: AppColors.primary, size: 18),
-                    style: TextStyle(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                     items: const [
-                      DropdownMenuItem(value: 'Default', child: Text('Urutkan: Rekomendasi')),
-                      DropdownMenuItem(value: 'Harga Terendah', child: Text('Harga: Termurah')),
-                      DropdownMenuItem(value: 'Harga Tertinggi', child: Text('Harga: Termahal')),
-                      DropdownMenuItem(value: 'Rating Tertinggi', child: Text('Rating: Terpopuler')),
+                      DropdownMenuItem(
+                        value: 'Default',
+                        child: Text('Urutkan: Rekomendasi'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Harga Terendah',
+                        child: Text('Harga: Termurah'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Harga Tertinggi',
+                        child: Text('Harga: Termahal'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Rating Tertinggi',
+                        child: Text('Rating: Terpopuler'),
+                      ),
                     ],
                     onChanged: (val) {
                       if (val != null) {
@@ -428,7 +454,6 @@ class ProductScreenState extends State<ProductScreen> {
 
           const Divider(height: 1, thickness: 1),
 
-          // Product List Grid / Loading / Error
           Expanded(
             child: RefreshIndicator(
               color: AppColors.primary,
@@ -474,7 +499,11 @@ class ProductScreenState extends State<ProductScreen> {
               const SizedBox(height: 16),
               Text(
                 'Gagal Memuat Produk',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -486,8 +515,13 @@ class ProductScreenState extends State<ProductScreen> {
               ElevatedButton.icon(
                 onPressed: _loadAllProducts,
                 icon: const Icon(Icons.refresh, color: Colors.white),
-                label: const Text('Coba Lagi', style: TextStyle(color: Colors.white)),
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+                label: const Text(
+                  'Coba Lagi',
+                  style: TextStyle(color: Colors.white),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                ),
               ),
             ],
           ),
@@ -504,7 +538,11 @@ class ProductScreenState extends State<ProductScreen> {
             const SizedBox(height: 16),
             Text(
               'Produk tidak ditemukan',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -564,13 +602,14 @@ class ProductScreenState extends State<ProductScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image & Badges
             Expanded(
               flex: 5,
               child: Stack(
                 children: [
                   ClipRRect(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(12),
+                    ),
                     child: Container(
                       width: double.infinity,
                       color: Colors.white,
@@ -579,13 +618,16 @@ class ProductScreenState extends State<ProductScreen> {
                           ? Image.network(
                               product.thumbnail,
                               fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) => Center(
-                                child: Icon(
-                                  Icons.spa_outlined,
-                                  color: AppColors.primary.withOpacity(0.45),
-                                  size: 40,
-                                ),
-                              ),
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Center(
+                                    child: Icon(
+                                      Icons.spa_outlined,
+                                      color: AppColors.primary.withOpacity(
+                                        0.45,
+                                      ),
+                                      size: 40,
+                                    ),
+                                  ),
                               loadingBuilder: (context, child, progress) {
                                 if (progress == null) return child;
                                 return Center(
@@ -594,7 +636,9 @@ class ProductScreenState extends State<ProductScreen> {
                                     height: 24,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        AppColors.primary,
+                                      ),
                                     ),
                                   ),
                                 );
@@ -610,13 +654,15 @@ class ProductScreenState extends State<ProductScreen> {
                     ),
                   ),
 
-                  // Discount Badge
                   if (product.discountPercentage > 0)
                     Positioned(
                       top: 8,
                       left: 8,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.accent,
                           borderRadius: BorderRadius.circular(4),
@@ -632,12 +678,14 @@ class ProductScreenState extends State<ProductScreen> {
                       ),
                     ),
 
-                  // Category Badge
                   Positioned(
                     bottom: 6,
                     left: 6,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withOpacity(0.55),
                         borderRadius: BorderRadius.circular(4),
@@ -653,14 +701,15 @@ class ProductScreenState extends State<ProductScreen> {
                     ),
                   ),
 
-                  // Favorite Button
                   Positioned(
                     top: 4,
                     right: 4,
                     child: IconButton(
                       icon: Icon(
                         isFav ? Icons.favorite : Icons.favorite_border,
-                        color: isFav ? AppColors.primary : AppColors.textSecondary,
+                        color: isFav
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
                         size: 20,
                       ),
                       onPressed: () => _toggleFavorite(product),
@@ -670,7 +719,6 @@ class ProductScreenState extends State<ProductScreen> {
               ),
             ),
 
-            // Product Details
             Expanded(
               flex: 5,
               child: Padding(
@@ -710,7 +758,6 @@ class ProductScreenState extends State<ProductScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Rating & Stock
                         Row(
                           children: [
                             Icon(Icons.star, size: 14, color: AppColors.star),
@@ -735,7 +782,6 @@ class ProductScreenState extends State<ProductScreen> {
                         ),
                         const SizedBox(height: 4),
 
-                        // Price and Add to Cart Button
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [

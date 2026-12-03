@@ -7,7 +7,6 @@ class CurrencyHelper {
     decimalDigits: 0,
   );
 
-  /// Mengubah angka (num, double, int) menjadi format Rupiah standar bulat tanpa desimal, misalnya Rp49.000
   static String formatRupiah(num? amount) {
     if (amount == null) return 'Rp0';
     return _formatter.format(amount.round());

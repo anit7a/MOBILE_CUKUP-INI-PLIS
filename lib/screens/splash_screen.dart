@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/shared_pref_service.dart';
 import '../utils/app_colors.dart';
 import 'login_screen.dart';
@@ -22,7 +23,6 @@ class _SplashScreenState extends State<SplashScreen> {
     try {
       await Future.delayed(const Duration(milliseconds: 1600));
 
-      // Periksa status login pengguna menggunakan SharedPreferences
       final loggedIn = await SharedPrefService.isLoggedIn();
 
       if (!mounted) return;
@@ -38,7 +38,6 @@ class _SplashScreenState extends State<SplashScreen> {
         );
       }
     } catch (_) {
-      // Jika terjadi kesalahan pada session storage, fallback dengan aman ke Login
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
@@ -55,7 +54,6 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Logo Glow Beauty Store
             Image.asset(
               'assets/images/logo.png',
               width: 180,

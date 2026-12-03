@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
+
 import 'database/db_helper.dart';
 import 'screens/splash_screen.dart';
 import 'services/notification_service.dart';
 import 'utils/app_colors.dart';
 
 void main() async {
-  // Pastikan binding framework Flutter terinisialisasi
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inisialisasi database platform sesuai target (Android native, Web, Desktop)
   DBHelper.initPlatformDatabase();
 
-  // Jalankan runApp segera agar SplashScreen langsung tampil
   runApp(const GlowBeautyApp());
 
-  // Inisialisasi service pendukung (Notifikasi) secara asynchronous
   _initializeBackgroundServices();
 }
 

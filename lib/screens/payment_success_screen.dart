@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../utils/app_colors.dart';
 import '../utils/currency_helper.dart';
 import 'main_navigation_screen.dart';
@@ -39,7 +40,6 @@ class PaymentSuccessScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // 1. Ikon Centang Berhasil
                   Container(
                     width: 96,
                     height: 96,
@@ -58,7 +58,6 @@ class PaymentSuccessScreen extends StatelessWidget {
 
                   const SizedBox(height: 24),
 
-                  // 2. Judul Pembayaran Berhasil!
                   Text(
                     'Pembayaran Berhasil!',
                     style: TextStyle(
@@ -82,7 +81,6 @@ class PaymentSuccessScreen extends StatelessWidget {
 
                   const SizedBox(height: 28),
 
-                  // 3. Kartu Detail Transaksi
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
@@ -111,11 +109,9 @@ class PaymentSuccessScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
 
-                        // Nomor Pesanan
                         _buildRow('Nomor Pesanan', orderNumber, isBold: true),
                         const Divider(height: 20),
 
-                        // Total Pembayaran
                         _buildRow(
                           'Total Pembayaran',
                           CurrencyHelper.formatRupiah(totalAmount),
@@ -124,11 +120,9 @@ class PaymentSuccessScreen extends StatelessWidget {
                         ),
                         const Divider(height: 20),
 
-                        // Metode Pembayaran
                         _buildRow('Metode Pembayaran', paymentMethod),
                         const Divider(height: 20),
 
-                        // Status
                         _buildStatusRow('Status', 'Berhasil'),
                       ],
                     ),
@@ -136,7 +130,6 @@ class PaymentSuccessScreen extends StatelessWidget {
 
                   const SizedBox(height: 32),
 
-                  // 4. Tombol "Lihat Pesanan"
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -144,7 +137,8 @@ class PaymentSuccessScreen extends StatelessWidget {
                         Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const MainNavigationScreen(initialIndex: 3),
+                            builder: (context) =>
+                                const MainNavigationScreen(initialIndex: 3),
                           ),
                           (route) => false,
                         );
@@ -170,7 +164,6 @@ class PaymentSuccessScreen extends StatelessWidget {
 
                   const SizedBox(height: 12),
 
-                  // 5. Tombol "Kembali ke Beranda"
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton(
@@ -178,7 +171,8 @@ class PaymentSuccessScreen extends StatelessWidget {
                         Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const MainNavigationScreen(initialIndex: 0),
+                            builder: (context) =>
+                                const MainNavigationScreen(initialIndex: 0),
                           ),
                           (route) => false,
                         );
@@ -209,16 +203,18 @@ class PaymentSuccessScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRow(String label, String value, {bool isBold = false, Color? valueColor}) {
+  Widget _buildRow(
+    String label,
+    String value, {
+    bool isBold = false,
+    Color? valueColor,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         Text(
           value,
@@ -238,10 +234,7 @@ class PaymentSuccessScreen extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/user_model.dart';
 import '../database/db_helper.dart';
 import '../services/notification_service.dart';
@@ -16,7 +17,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
 
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
@@ -51,24 +53,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
         address: '',
       );
 
-      // Simpan akun pengguna ke SQLite
       await DBHelper.instance.registerUser(newUser);
 
-      // Picu Notifikasi Registrasi Berhasil
       await NotificationService.instance.showRegistrationSuccess(name);
 
       if (!mounted) return;
 
-      // Tampilkan pesan registrasi berhasil
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Pendaftaran akun berhasil! Silakan masuk dengan akun Anda ✨'),
+          content: Text(
+            'Pendaftaran akun berhasil! Silakan masuk dengan akun Anda ✨',
+          ),
           backgroundColor: AppColors.primary,
           duration: const Duration(seconds: 3),
         ),
       );
 
-      // Setelah registrasi berhasil, arahkan pengguna kembali ke halaman Login
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
@@ -125,14 +125,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 6),
                 Text(
                   'Daftarkan diri Anda untuk mulai berbelanja produk kecantikan!',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
                 ),
                 const SizedBox(height: 24),
 
-                // 1. Nama Lengkap
                 TextFormField(
                   controller: _nameController,
-                  decoration: _buildInputDecoration('Nama Lengkap', Icons.person_outline),
+                  decoration: _buildInputDecoration(
+                    'Nama Lengkap',
+                    Icons.person_outline,
+                  ),
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
                       return 'Nama lengkap wajib diisi';
@@ -142,11 +147,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // 2. Alamat Email
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: _buildInputDecoration('Alamat Email', Icons.email_outlined),
+                  decoration: _buildInputDecoration(
+                    'Alamat Email',
+                    Icons.email_outlined,
+                  ),
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
                       return 'Email wajib diisi';
@@ -159,7 +166,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // 3. Kata Sandi
                 TextFormField(
                   controller: _passwordController,
                   obscureText: !_isPasswordVisible,
@@ -168,7 +174,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Icons.lock_outline,
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                        _isPasswordVisible
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                         color: AppColors.textLight,
                       ),
                       onPressed: () {
@@ -190,7 +198,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // 4. Konfirmasi Kata Sandi
                 TextFormField(
                   controller: _confirmPasswordController,
                   obscureText: !_isConfirmPasswordVisible,
@@ -199,12 +206,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Icons.lock_reset_outlined,
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                        _isConfirmPasswordVisible
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                         color: AppColors.textLight,
                       ),
                       onPressed: () {
                         setState(() {
-                          _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
+                          _isConfirmPasswordVisible =
+                              !_isConfirmPasswordVisible;
                         });
                       },
                     ),
@@ -221,19 +231,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 28),
 
-                // Tombol Daftar Sekarang
                 ElevatedButton(
                   onPressed: _isLoading ? null : _register,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: _isLoading
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
                         )
                       : Text(
                           'Daftar Sekarang',
@@ -246,16 +260,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Link Kembali ke Login
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('Sudah punya akun? ', style: TextStyle(color: AppColors.textSecondary)),
+                    Text(
+                      'Sudah punya akun? ',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       child: Text(
                         'Masuk di Sini',
-                        style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -268,7 +287,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  InputDecoration _buildInputDecoration(String label, IconData icon, {Widget? suffixIcon}) {
+  InputDecoration _buildInputDecoration(
+    String label,
+    IconData icon, {
+    Widget? suffixIcon,
+  }) {
     return InputDecoration(
       labelText: label,
       labelStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),

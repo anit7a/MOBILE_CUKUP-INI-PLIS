@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-// Penting: Sesuai instruksi, jangan menggunakan `const` untuk deklarasi warna.
 class AppColors {
   static Color primary = Color(0xFFD81B60);
   static Color primaryLight = Color(0xFFFCE4EC);

@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
 import '../utils/currency_helper.dart';
 
 class NotificationService {
@@ -20,28 +22,25 @@ class NotificationService {
 
       const DarwinInitializationSettings initializationSettingsDarwin =
           DarwinInitializationSettings(
-        requestAlertPermission: true,
-        requestBadgePermission: true,
-        requestSoundPermission: true,
-      );
+            requestAlertPermission: true,
+            requestBadgePermission: true,
+            requestSoundPermission: true,
+          );
 
-      const InitializationSettings initializationSettings = InitializationSettings(
-        android: initializationSettingsAndroid,
-        iOS: initializationSettingsDarwin,
-        macOS: initializationSettingsDarwin,
-      );
+      const InitializationSettings initializationSettings =
+          InitializationSettings(
+            android: initializationSettingsAndroid,
+            iOS: initializationSettingsDarwin,
+            macOS: initializationSettingsDarwin,
+          );
 
       await flutterLocalNotificationsPlugin.initialize(
         settings: initializationSettings,
-        onDidReceiveNotificationResponse: (NotificationResponse response) {
-          // Callback saat notifikasi ditekan
-        },
+        onDidReceiveNotificationResponse: (NotificationResponse response) {},
       );
 
       await requestPermissions();
-    } catch (e) {
-      // Tangani error agar proses inisialisasi tidak memblokir aplikasi
-    }
+    } catch (e) {}
   }
 
   Future<void> requestPermissions() async {
@@ -49,7 +48,8 @@ class NotificationService {
       if (Platform.isAndroid) {
         final androidPlugin = flutterLocalNotificationsPlugin
             .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>();
+              AndroidFlutterLocalNotificationsPlugin
+            >();
         if (androidPlugin != null) {
           await androidPlugin.createNotificationChannel(
             const AndroidNotificationChannel(
@@ -66,16 +66,17 @@ class NotificationService {
   }
 
   NotificationDetails _notificationDetails() {
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-      channelId,
-      channelName,
-      channelDescription: channelDesc,
-      importance: Importance.max,
-      priority: Priority.high,
-      showWhen: true,
-      playSound: true,
-      enableVibration: true,
-    );
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          channelId,
+          channelName,
+          channelDescription: channelDesc,
+          importance: Importance.max,
+          priority: Priority.high,
+          showWhen: true,
+          playSound: true,
+          enableVibration: true,
+        );
 
     const DarwinNotificationDetails darwinDetails = DarwinNotificationDetails(
       presentAlert: true,
@@ -89,32 +90,34 @@ class NotificationService {
     );
   }
 
-  // 1. Notifikasi registrasi berhasil
   Future<void> showRegistrationSuccess(String userName) async {
     try {
       await flutterLocalNotificationsPlugin.show(
         id: 101,
         title: 'Selamat Datang di Glow Beauty Store! ✨',
-        body: 'Halo $userName, akun kosmetik Anda berhasil didaftarkan. Nikmati kemudahan belanja produk kecantikan!',
+        body:
+            'Halo $userName, akun kosmetik Anda berhasil didaftarkan. Nikmati kemudahan belanja produk kecantikan!',
         notificationDetails: _notificationDetails(),
       );
     } catch (_) {}
   }
 
-  // 2. Notifikasi pesanan berhasil dibuat
   Future<void> showOrderSuccess(String orderNumber, double totalAmount) async {
     try {
       await flutterLocalNotificationsPlugin.show(
         id: 201,
         title: 'Pesanan Berhasil Dibuat! 🛍️',
-        body: 'Pesanan $orderNumber senilai ${CurrencyHelper.formatRupiah(totalAmount)} berhasil diproses. Terima kasih telah berbelanja!',
+        body:
+            'Pesanan $orderNumber senilai ${CurrencyHelper.formatRupiah(totalAmount)} berhasil diproses. Terima kasih telah berbelanja!',
         notificationDetails: _notificationDetails(),
       );
     } catch (_) {}
   }
 
-  // 3. Notifikasi perubahan status pesanan
-  Future<void> showOrderStatusChanged(String orderNumber, String newStatus) async {
+  Future<void> showOrderStatusChanged(
+    String orderNumber,
+    String newStatus,
+  ) async {
     try {
       final notifId = DateTime.now().millisecondsSinceEpoch ~/ 1000;
       await flutterLocalNotificationsPlugin.show(
@@ -126,20 +129,19 @@ class NotificationService {
     } catch (_) {}
   }
 
-  // 4. Notifikasi pesanan berhasil dikonfirmasi diterima oleh user
   Future<void> showOrderReceivedSuccess(String orderNumber) async {
     try {
       final notifId = (orderNumber.hashCode.abs() % 50000) + 4000;
       await flutterLocalNotificationsPlugin.show(
         id: notifId,
         title: 'Pesanan Berhasil Diterima 🎉',
-        body: 'Pesanan $orderNumber telah dikonfirmasi diterima. Terima kasih telah berbelanja di Glow Beauty Store!',
+        body:
+            'Pesanan $orderNumber telah dikonfirmasi diterima. Terima kasih telah berbelanja di Glow Beauty Store!',
         notificationDetails: _notificationDetails(),
       );
     } catch (_) {}
   }
 
-  // 5. Notifikasi pembayaran berhasil terkonfirmasi
   Future<void> showPaymentSuccess(String orderId) async {
     try {
       final notifId = (orderId.hashCode.abs() % 50000) + 5000;
@@ -152,7 +154,6 @@ class NotificationService {
     } catch (_) {}
   }
 
-  // 6. Notifikasi pembayaran kedaluwarsa
   Future<void> showPaymentExpired(String orderId) async {
     try {
       final notifId = (orderId.hashCode.abs() % 50000) + 6000;

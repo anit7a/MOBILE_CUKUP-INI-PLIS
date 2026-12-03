@@ -1,6 +1,8 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../models/user_model.dart';
 import '../database/db_helper.dart';
 import '../services/shared_pref_service.dart';
@@ -62,7 +64,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
 
       if (pickedFile != null) {
-        await SharedPrefService.saveProfilePhotoPath(_user!.id!, pickedFile.path);
+        await SharedPrefService.saveProfilePhotoPath(
+          _user!.id!,
+          pickedFile.path,
+        );
         setState(() {
           _profilePhotoPath = pickedFile.path;
         });
@@ -125,7 +130,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 16),
                 ListTile(
-                  leading: Icon(Icons.camera_alt_outlined, color: AppColors.primary),
+                  leading: Icon(
+                    Icons.camera_alt_outlined,
+                    color: AppColors.primary,
+                  ),
                   title: const Text('Ambil Foto dari Kamera'),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -133,7 +141,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   },
                 ),
                 ListTile(
-                  leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
+                  leading: Icon(
+                    Icons.photo_library_outlined,
+                    color: AppColors.primary,
+                  ),
                   title: const Text('Pilih dari Galeri'),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -143,7 +154,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 if (_profilePhotoPath != null)
                   ListTile(
                     leading: Icon(Icons.delete_outline, color: AppColors.error),
-                    title: Text('Hapus Foto Profil', style: TextStyle(color: AppColors.error)),
+                    title: Text(
+                      'Hapus Foto Profil',
+                      style: TextStyle(color: AppColors.error),
+                    ),
                     onTap: () {
                       Navigator.pop(ctx);
                       _removeProfilePhoto();
@@ -179,13 +193,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 8),
               TextField(
                 controller: phoneCtrl,
-                decoration: const InputDecoration(labelText: 'Nomor Telepon / WhatsApp'),
+                decoration: const InputDecoration(
+                  labelText: 'Nomor Telepon / WhatsApp',
+                ),
                 keyboardType: TextInputType.phone,
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: addressCtrl,
-                decoration: const InputDecoration(labelText: 'Alamat Pengiriman'),
+                decoration: const InputDecoration(
+                  labelText: 'Alamat Pengiriman',
+                ),
                 maxLines: 2,
               ),
             ],
@@ -194,7 +212,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Batal', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text(
+              'Batal',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -230,11 +251,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Konfirmasi Logout'),
-        content: const Text('Apakah Anda yakin ingin keluar dari akun Glow Beauty?'),
+        content: const Text(
+          'Apakah Anda yakin ingin keluar dari akun Glow Beauty?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Batal', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text(
+              'Batal',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -301,11 +327,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               child: CircleAvatar(
                                 radius: 46,
                                 backgroundColor: AppColors.primaryLight,
-                                backgroundImage: (_profilePhotoPath != null &&
+                                backgroundImage:
+                                    (_profilePhotoPath != null &&
                                         File(_profilePhotoPath!).existsSync())
                                     ? FileImage(File(_profilePhotoPath!))
                                     : null,
-                                child: (_profilePhotoPath == null ||
+                                child:
+                                    (_profilePhotoPath == null ||
                                         !File(_profilePhotoPath!).existsSync())
                                     ? Text(
                                         (_user?.name.isNotEmpty == true)
@@ -327,7 +355,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 decoration: BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 2),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
                                 ),
                                 child: const Icon(
                                   Icons.camera_alt,
@@ -361,7 +392,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   const SizedBox(height: 16),
 
-                  // Detail Info List
                   Material(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
@@ -373,25 +403,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Column(
                         children: [
                           ListTile(
-                            leading: Icon(Icons.phone_outlined, color: AppColors.primary),
+                            leading: Icon(
+                              Icons.phone_outlined,
+                              color: AppColors.primary,
+                            ),
                             title: const Text('Nomor Telepon'),
                             subtitle: Text(
-                              _user?.phone.isNotEmpty == true ? _user!.phone : 'Belum diisi',
+                              _user?.phone.isNotEmpty == true
+                                  ? _user!.phone
+                                  : 'Belum diisi',
                             ),
                           ),
                           Divider(height: 1, color: AppColors.border),
                           ListTile(
-                            leading: Icon(Icons.home_outlined, color: AppColors.primary),
+                            leading: Icon(
+                              Icons.home_outlined,
+                              color: AppColors.primary,
+                            ),
                             title: const Text('Alamat Pengiriman'),
                             subtitle: Text(
-                              _user?.address.isNotEmpty == true ? _user!.address : 'Belum diisi',
+                              _user?.address.isNotEmpty == true
+                                  ? _user!.address
+                                  : 'Belum diisi',
                             ),
                           ),
                           Divider(height: 1, color: AppColors.border),
                           ListTile(
-                            leading: Icon(Icons.edit_outlined, color: AppColors.primary),
+                            leading: Icon(
+                              Icons.edit_outlined,
+                              color: AppColors.primary,
+                            ),
                             title: const Text('Edit Profil'),
-                            subtitle: const Text('Ubah nama, nomor telepon, atau alamat'),
+                            subtitle: const Text(
+                              'Ubah nama, nomor telepon, atau alamat',
+                            ),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: _editProfile,
                           ),
@@ -402,7 +447,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Logout Button
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
@@ -410,12 +454,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: Icon(Icons.logout, color: AppColors.error),
                       label: Text(
                         'Keluar dari Akun',
-                        style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: AppColors.error,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(color: AppColors.error),
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
